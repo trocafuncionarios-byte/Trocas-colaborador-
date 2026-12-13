@@ -18,7 +18,7 @@ function preencher(ids, posto, mat) {
   if (posto === 'tPosto') rotuloPaga(c?.nome);
 }
 function rotuloPaga(nome) {
-  $('rotuloPaga').textContent = `Data em que ${nome || 'o colaborador'} vai pagar a troca`;
+  $('rotuloPaga').textContent = `Data em que eu vou pagar a troca para ${nome || 'o colaborador'} (trabalhar no lugar dele)`;
 }
 const solic = ['sMat', 'sNome', 'sCpf'], subst = ['tNome', 'tRe'];
 solic.forEach(i => $(i).onchange = e => preencher(solic, 'sPosto', e.target.value));
@@ -63,9 +63,9 @@ function mostrarHistorico() {
       ['Protocolo', t.id], ['Registrada em', hora(t.criado)], ['Status', t.status + quemAnalisou(t)],
       ['Analisada em', hora(t.analisadoEm) || '-'],
       ['Solicitante', `${t.sNome} (matrícula ${t.sMat})`], ['Posto do solicitante', t.sPosto],
-      ['Motivo', t.motivo], ['Data em que preciso da troca', dataBr(t.sData)], ['Supervisor', t.sSup === t.tSup ? t.sSup : t.sSup + ' / ' + t.tSup],
-      ['Quem fará a troca', `${t.tNome} (RE ${t.tRe})`], ['Posto', t.tPosto],
-      [`Data em que ${t.tNome} vai pagar a troca`, dataBr(t.tData)]
+      ['Motivo', t.motivo], [`Data da folga (${t.tNome} trabalha no lugar de ${t.sNome})`, dataBr(t.sData)], ['Supervisor', t.sSup === t.tSup ? t.sSup : t.sSup + ' / ' + t.tSup],
+      ['Quem vai cobrir a folga', `${t.tNome} (RE ${t.tRe})`], ['Posto', t.tPosto],
+      [`Data em que ${t.sNome} paga a troca para ${t.tNome}`, dataBr(t.tData)]
     ].map(([k, v]) => { const p = document.createElement('div'); p.textContent = k + ': ' + v; return p; }));
     return bloco;
   }));

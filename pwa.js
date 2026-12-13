@@ -13,7 +13,8 @@ export async function notificar(titulo, corpo, tag) {
     pendentes++; document.title = '(' + pendentes + ') ' + titulo0;
   }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const opcoes = { body: corpo, tag, icon: 'icone-192.png', badge: 'icone-192.png',
+  const icone = document.querySelector('link[rel=icon]')?.href;
+  const opcoes = { body: corpo, tag, icon: icone, badge: icone,
     vibrate: [200, 100, 200], data: { url: location.href } };
   try {
     const reg = await navigator.serviceWorker.ready;
@@ -49,7 +50,7 @@ export function detectorDeNovas(titulo) {
     if (pronto) s.docChanges().forEach(c => {
       const t = c.doc.data();
       if (c.type === 'added' && t.status === 'Pendente' && !c.doc.metadata.hasPendingWrites) {
-        notificar(titulo, `${t.sNome} pediu troca com ${t.tNome} para ${dataBr(t.sData)}.`, c.doc.id);
+        notificar(titulo, `${t.sNome} pediu folga em ${dataBr(t.sData)}, coberta por ${t.tNome}. Paga em ${dataBr(t.tData)}.`, c.doc.id);
       }
     });
     pronto = true;
