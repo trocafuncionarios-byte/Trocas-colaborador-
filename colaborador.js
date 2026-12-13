@@ -3,6 +3,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, onSnapshot }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { criarPainel } from "./lista.js";
 import { registrarPwa } from "./pwa.js";
 import { app, db, $, vazio, opcoes, simples, emailDe, quemAnalisou, aviso, pedir, erroLogin } from "./comum.js";
 
@@ -42,6 +43,7 @@ $('fTroca').onsubmit = async e => {
     e.target.reset();
     preencher(solic, 'sPosto', eu);
     aviso('Solicitação registrada. Protocolo: ' + ref.id, 'sucesso');
+    painel.selecionar('Pendente');
   } catch (x) {
     aviso('Não foi possível enviar. Atualize a página e tente novamente.', 'erro');
     console.error(x);
@@ -51,25 +53,24 @@ $('fTroca').onsubmit = async e => {
 
 $('fTroca').onreset = () => setTimeout(() => { preencher(solic, 'sPosto', eu); rotuloPaga(); });
 
+const painel = criarPainel({
+  extras: [{ id: 'nova', rotulo: 'Nova solicitação', icone: '➕', vista: 'vistaNova' }],
+  extrasAntes: true, inicial: 'nova', prefixo: 'Meu histórico - ',
+  detalhes: t => [
+    ['Protocolo', t.id], ['Registrada em', hora(t.criado) || 'agora'],
+    ['Status', t.status + quemAnalisou(t)], ['Analisada em', hora(t.analisadoEm) || '-'],
+    ['Solicitante', `${t.sNome} (matrícula ${t.sMat})`], ['Posto do solicitante', t.sPosto],
+    ['Motivo', t.motivo], ['Supervisor', t.sSup === t.tSup ? t.sSup : t.sSup + ' / ' + t.tSup],
+    ['Quem vai cobrir a folga', `${t.tNome} (RE ${t.tRe}) - ${t.tPosto}`],
+    [`Data da folga (${t.tNome} trabalha no lugar de ${t.sNome})`, dataBr(t.sData)],
+    [`Data em que ${t.sNome} paga a troca para ${t.tNome}`, dataBr(t.tData)]
+  ],
+  botoes: () => []
+});
+
 function mostrarHistorico() {
   const todas = new Map(partes.flat().map(t => [t.id, t]));
-  const lista = [...todas.values()].sort((a, b) => (b.criado?.seconds ?? Infinity) - (a.criado?.seconds ?? Infinity));
-  $('historico').replaceChildren(...lista.map(t => {
-    const bloco = document.createElement('details'), titulo = document.createElement('summary');
-    const icone = { Aprovada: '✅', Recusada: '❌' }[t.status] || '⏳';
-    bloco.className = t.status;
-    titulo.textContent = `${icone} ${t.status.toUpperCase()} - preciso em ${dataBr(t.sData)} - ${t.sNome} / ${t.tNome}`;
-    bloco.append(titulo, ...[
-      ['Protocolo', t.id], ['Registrada em', hora(t.criado)], ['Status', t.status + quemAnalisou(t)],
-      ['Analisada em', hora(t.analisadoEm) || '-'],
-      ['Solicitante', `${t.sNome} (matrícula ${t.sMat})`], ['Posto do solicitante', t.sPosto],
-      ['Motivo', t.motivo], [`Data da folga (${t.tNome} trabalha no lugar de ${t.sNome})`, dataBr(t.sData)], ['Supervisor', t.sSup === t.tSup ? t.sSup : t.sSup + ' / ' + t.tSup],
-      ['Quem vai cobrir a folga', `${t.tNome} (RE ${t.tRe})`], ['Posto', t.tPosto],
-      [`Data em que ${t.sNome} paga a troca para ${t.tNome}`, dataBr(t.tData)]
-    ].map(([k, v]) => { const p = document.createElement('div'); p.textContent = k + ': ' + v; return p; }));
-    return bloco;
-  }));
-  if (!lista.length) $('historico').textContent = 'Nenhuma troca registrada.';
+  painel.atualizar([...todas.values()]);
 }
 
 async function carregar(acesso) {
@@ -85,7 +86,8 @@ async function carregar(acesso) {
   opcoes('sSup', simples(L.supervisores));
   opcoes('sMotivo', simples(L.motivos));
   preencher(solic, 'sPosto', eu);
-  $('eu').textContent = `${meu.nome} - matrícula ${meu.mat} - CPF ***.${meu.cpf.slice(3, 6)}.${meu.cpf.slice(6, 9)}-** - RE ${meu.re} - ${meu.posto}`;
+  $('eu').textContent = meu.nome;
+  $('euDet').textContent = `Matrícula ${meu.mat} - CPF ***.${meu.cpf.slice(3, 6)}.${meu.cpf.slice(6, 9)}-** - RE ${meu.re} - ${meu.posto}`;
   parar = ['sMat', 'tMat'].map((campo, i) => onSnapshot(
     query(collection(db, 'trocas'), where(campo, '==', eu)),
     s => { partes[i] = s.docs.map(d => ({ ...d.data(), id: d.id })); mostrarHistorico(); },

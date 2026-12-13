@@ -10,16 +10,21 @@ const ST = [
 const recente = t => t.criado?.seconds ?? 1e12;   // troca recém-enviada (ainda sem horário) vai ao topo
 
 // detalhes(t) -> [[rótulo, valor], ...]; botoes(t) -> [elementos]; extras -> itens extras da gaveta
-export function criarPainel({ detalhes, botoes, extras = [] }) {
-  let trocas = [], atual = 'Pendente';
+export function criarPainel({ detalhes, botoes, extras = [], extrasAntes = false, inicial = 'Pendente', prefixo = '' }) {
+  let trocas = [], atual = inicial;
   const abertos = new Set();
-  const itens = [...ST, ...extras];
+  const itens = extrasAntes ? [...extras, ...ST] : [...ST, ...extras];
 
   const abrirGaveta = f => {
     $('gaveta').classList.toggle('aberta', f);
     $('fundoGaveta').classList.toggle('aberta', f);
   };
   $('abrirGaveta').onclick = () => abrirGaveta(true);
+  // o botão ⋮ do cabeçalho só aparece quando a área logada está visível
+  const raiz = $('gaveta').closest('#area, #painel');
+  const sincronizar = () => $('abrirGaveta').classList.toggle('hide', raiz.classList.contains('hide'));
+  new MutationObserver(sincronizar).observe(raiz, { attributes: true, attributeFilter: ['class'] });
+  sincronizar();
   $('fundoGaveta').onclick = () => abrirGaveta(false);
   $('fecharGaveta').onclick = () => abrirGaveta(false);
 
@@ -77,11 +82,11 @@ export function criarPainel({ detalhes, botoes, extras = [] }) {
     const nome = ST.find(s => s.id === atual).rotulo;
     const lista = trocas.filter(t => atual === 'todas' || t.status === atual)
       .sort((a, b) => recente(b) - recente(a));
-    $('tituloLista').textContent = `${nome} (${lista.length})`;
+    $('tituloLista').textContent = `${prefixo}${nome} (${lista.length})`;
     const ul = $('lista');
     ul.replaceChildren(...lista.map(linha));
     if (!lista.length) { const v = document.createElement('li'); v.className = 'vazia'; v.textContent = 'Nenhuma troca nesta categoria.'; ul.append(v); }
   }
 
-  return { atualizar(t) { trocas = t; desenhar(); } };
+  return { atualizar(t) { trocas = t; desenhar(); }, selecionar(id) { atual = id; desenhar(); } };
 }

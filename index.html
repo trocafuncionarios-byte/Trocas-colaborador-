@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icone-colab-192.png">
 </head>
 <body>
-<header><img class="logo" src="logo.png" alt="PJ Tecnologia" width="40" height="40"><div><h1>Sistema de Trocas</h1><small>PJ Tecnologia e Sistemas</small></div></header>
+<header><img class="logo" src="logo.png" alt="PJ Tecnologia" width="40" height="40"><div><h1>Sistema de Trocas</h1><small>PJ Tecnologia e Sistemas</small></div><button type="button" id="abrirGaveta" class="pontos hide noprint" aria-label="Abrir menu" title="Menu">⋮</button></header>
 <main>
 <form id="fLogin" class="card">
   <img class="login-logo" src="logo.png" alt="PJ Tecnologia"><h2>Acesso do colaborador</h2>
@@ -32,14 +32,20 @@
   <div class="row"><button>Salvar nova senha</button></div>
 </form>
 <div id="area" class="hide">
-<div class="card">
-  <strong id="eu"></strong>
-  <div class="row"><button type="button" id="sair" class="sec">Sair</button></div>
-</div>
-<div class="card">
-  <h2>Meu histórico de trocas</h2>
-  <div id="historico"></div>
-</div>
+<div class="layout">
+  <div id="fundoGaveta" class="fundo"></div>
+  <aside id="gaveta" class="gaveta noprint">
+    <div class="gtopo"><b id="eu"></b><button type="button" id="fecharGaveta" class="sec x" aria-label="Fechar menu">✕</button></div>
+    <div id="euDet" class="gdet"></div>
+    <nav id="gavetaItens"></nav>
+    <div class="gpe row"><button type="button" id="trocarSenha" class="sec">Mudar minha senha</button><button type="button" id="sair" class="sec">Sair</button></div>
+  </aside>
+  <section class="conteudo">
+    <div id="vistaTrocas" class="card hide">
+      <h2 id="tituloLista"></h2>
+      <ul id="lista" class="lista"></ul>
+    </div>
+    <div id="vistaNova">
 <form id="fTroca" class="card" autocomplete="off">
   <h2>Solicitação de troca</h2>
   <h3>Solicitante</h3>
@@ -62,7 +68,9 @@
   <label style="margin-top:14px"><input type="checkbox" id="liberada" required style="width:auto"> Confirmo que o supervisor selecionado liberou esta troca</label>
   <div class="row"><button>Enviar solicitação</button><button type="reset" class="sec">Limpar</button></div>
 </form>
-<div class="row"><button type="button" id="trocarSenha" class="sec">Mudar minha senha (opcional)</button></div>
+    </div>
+  </section>
+</div>
 </div>
 </main>
 <footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.</span></footer>
