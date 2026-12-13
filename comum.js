@@ -8,8 +8,11 @@ export const $ = id => document.getElementById(id);
 // O login do colaborador é a matrícula; o Firebase exige o formato de e-mail
 export const emailDe = mat => mat.trim().toLowerCase() + '@colab.' + DOMINIO_LOGIN;
 export const emailSup = usuario => usuario.trim().toLowerCase() + '@sup.' + DOMINIO_LOGIN;
+// Nome de quem decidiu: o supervisor só aprova trocas dele (regra do banco), então é o supervisor da troca
+export const nomeAnalise = t => !t.analisadoPor ? '' :
+  /@sup\./.test(t.analisadoPor) ? t.sSup : 'Administrador';
 export const quemAnalisou = t => !t.analisadoPor ? '' :
-  t.analisadoPor.endsWith('@sup.' + DOMINIO_LOGIN) ? ' pelo supervisor' : ' pelo administrador';
+  /@sup\./.test(t.analisadoPor) ? ` por ${t.sSup} (supervisor)` : ' pelo administrador';
 export const vazio = () => ({ colabs: [], supervisores: [], postos: [], motivos: [] });
 export function opcoes(id, lista) {
   const el = $(id), atual = el.value;

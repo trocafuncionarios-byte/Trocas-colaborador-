@@ -3,7 +3,7 @@
   "name": "Trocas Supervisor",
   "short_name": "Supervisor",
   "start_url": "supervisor.html",
-  "scope": "./",
+  "scope": "supervisor.html",
   "display": "standalone",
   "background_color": "#2e7d32",
   "theme_color": "#2e7d32",

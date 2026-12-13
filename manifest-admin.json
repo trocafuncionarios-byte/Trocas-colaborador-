@@ -3,7 +3,7 @@
   "name": "Trocas Admin",
   "short_name": "Admin",
   "start_url": "admin.html",
-  "scope": "./",
+  "scope": "admin.html",
   "display": "standalone",
   "background_color": "#c62828",
   "theme_color": "#c62828",

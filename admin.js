@@ -5,7 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction, updateDoc, serverTimestamp, query, orderBy }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
-import { app, db, $, vazio, opcoes, simples, emailDe, emailSup, quemAnalisou, aviso, confirmar, pedir, erroLogin } from "./comum.js";
+import { app, db, $, vazio, opcoes, simples, emailDe, emailSup, quemAnalisou, nomeAnalise, aviso, confirmar, pedir, erroLogin } from "./comum.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const auth = getAuth(app);
@@ -246,7 +246,7 @@ $('csvSol').onclick = () => {
   const cab = ['Protocolo', 'Registrado em', 'Status', 'Matricula', 'Nome', 'CPF', 'Posto', 'Motivo', 'Data da folga (substituto trabalha)',
     'Supervisor', 'Substituto', 'RE', 'Posto substituto', 'Data em que o solicitante paga a troca', 'Analisado por', 'Analisado em'];
   const linhas = trocas.map(t => [t.id, hora(t.criado), t.status, t.sMat, t.sNome, cpfDe(t.sMat), t.sPosto, t.motivo, dataBr(t.sData),
-    t.sSup, t.tNome, t.tRe, t.tPosto, dataBr(t.tData), t.analisadoPor, hora(t.analisadoEm)]);
+    t.sSup, t.tNome, t.tRe, t.tPosto, dataBr(t.tData), nomeAnalise(t), hora(t.analisadoEm)]);
   baixar('trocas.csv', [cab, ...linhas]);
 };
 $('imprimir').onclick = () => print();
