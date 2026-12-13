@@ -4,6 +4,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction, updateDoc, serverTimestamp, query, orderBy }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, vazio, opcoes, simples, emailDe, emailSup, quemAnalisou, aviso, confirmar, pedir, erroLogin } from "./comum.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -272,12 +273,16 @@ onAuthStateChanged(auth, async user => {
     }
   } catch (x) { return falhou(x); }
   $('painel').classList.remove('hide'); $('fLogin').classList.add('hide');
+  botaoAvisos($('sair').parentNode);
+  const novas = detectorDeNovas('Nova solicitação de troca');
   parar = [
     onSnapshot(collection(db, 'aprovadores'), s => { aprovadores = s.docs.map(d => ({ ...d.data(), uid: d.id })); desenhar(); }, falhou),
     onSnapshot(collection(db, 'usuarios'), s => { comAcesso = new Set(s.docs.map(d => d.data().mat)); desenhar(); }, falhou),
     onSnapshot(refListas, s => { L = { ...vazio(), ...s.data() }; desenhar(); }, falhou),
     onSnapshot(collection(db, 'colaboradores'), s => { colabs = s.docs.map(d => d.data()); desenhar(); }, falhou),
     onSnapshot(query(collection(db, 'trocas'), orderBy('criado', 'desc')),
-      s => { trocas = s.docs.map(d => ({ ...d.data(), id: d.id })); desenhar(); }, falhou)
+      s => { novas(s); trocas = s.docs.map(d => ({ ...d.data(), id: d.id })); desenhar(); }, falhou)
   ];
 });
+
+registrarPwa();

@@ -3,6 +3,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, onSnapshot }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { registrarPwa } from "./pwa.js";
 import { app, db, $, vazio, opcoes, simples, emailDe, quemAnalisou, aviso, pedir, erroLogin } from "./comum.js";
 
 const auth = getAuth(app);
@@ -153,3 +154,5 @@ onAuthStateChanged(auth, async user => {
     signOut(auth);
   }
 });
+
+registrarPwa();

@@ -3,6 +3,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, emailSup, quemAnalisou, aviso, confirmar, erroLogin } from "./comum.js";
 
 const auth = getAuth(app);
@@ -49,8 +50,10 @@ function desenhar(trocas) {
 function entrar(nome) {
   $('eu').textContent = 'Trocas para aprovação - ' + nome;
   mostrar('area');
+  botaoAvisos($('sair').parentNode);
+  const novas = detectorDeNovas('Nova troca para aprovar');
   parar = onSnapshot(query(collection(db, 'trocas'), where('sSup', '==', nome)),
-    s => desenhar(s.docs.map(d => ({ ...d.data(), id: d.id }))),
+    s => { novas(s); desenhar(s.docs.map(d => ({ ...d.data(), id: d.id }))); },
     x => { console.error(x); aviso('Não foi possível carregar as trocas.', 'erro'); });
 }
 
@@ -92,3 +95,5 @@ onAuthStateChanged(auth, async user => {
     signOut(auth);
   }
 });
+
+registrarPwa();
