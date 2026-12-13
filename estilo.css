@@ -121,7 +121,7 @@ footer img{flex:none;opacity:.9}footer b{color:var(--escuro);letter-spacing:.5px
 .login-logo{display:block;margin:0 auto 6px;width:84px;height:84px;filter:drop-shadow(0 4px 10px #0d387866)}
 @media print{header .logo{filter:none}}
 
-.pontos{margin:0 0 0 auto;flex:none;padding:0 14px 5px;font-size:28px;line-height:1.1;font-weight:700;--base:#06182c;
+.pontos{margin:0 0 0 auto;flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:42px;padding:0;--base:#06182c;
   background:linear-gradient(180deg,#3a8ae0,#14477f);box-shadow:0 4px 0 var(--base),0 6px 10px #0006}
 .pontos:active{transform:translateY(3px);box-shadow:0 1px 0 var(--base)}
 .gdet{margin:-6px 0 14px;font-size:12.5px;line-height:1.5;color:var(--suave);overflow-wrap:anywhere}
