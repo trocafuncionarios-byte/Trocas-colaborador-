@@ -32,11 +32,21 @@
   <div class="row"><button>Salvar nova senha</button></div>
 </form>
 <div id="area" class="hide">
-  <div class="card">
-    <h2 id="eu"></h2>
-    <div class="wrap"><table id="tab" class="cartoes"></table></div>
-    <div class="row"><button type="button" id="sair" class="sec">Sair</button></div>
-  </div>
+<div class="layout">
+  <button type="button" id="abrirGaveta" class="menu noprint">☰ Menu</button>
+  <div id="fundoGaveta" class="fundo"></div>
+  <aside id="gaveta" class="gaveta noprint">
+    <div class="gtopo"><b id="eu"></b><button type="button" id="fecharGaveta" class="sec x" aria-label="Fechar menu">✕</button></div>
+    <nav id="gavetaItens"></nav>
+    <div class="gpe row"><button type="button" id="sair" class="sec">Sair</button></div>
+  </aside>
+  <section class="conteudo">
+    <div id="vistaTrocas" class="card">
+      <h2 id="tituloLista"></h2>
+      <ul id="lista" class="lista"></ul>
+    </div>
+  </section>
+</div>
 </div>
 </main>
 <script type="module" src="supervisor.js"></script>

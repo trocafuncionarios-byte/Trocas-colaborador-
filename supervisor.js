@@ -3,6 +3,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { criarPainel } from "./lista.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, emailSup, quemAnalisou, aviso, confirmar, erroLogin } from "./comum.js";
 
@@ -14,46 +15,34 @@ function mostrar(parte) {
   ['fLogin', 'fNova', 'area'].forEach(i => $(i).classList.toggle('hide', i !== parte));
 }
 
-function desenhar(trocas) {
-  const cab = ['Solicitante', 'Folga em / motivo', 'Quem vai cobrir', 'Status', ''];
-  // pendentes primeiro, depois as mais recentes
-  trocas.sort((a, b) => (b.status === 'Pendente') - (a.status === 'Pendente') || (b.criado?.seconds ?? 0) - (a.criado?.seconds ?? 0));
-  const t0 = $('tab');
-  t0.replaceChildren();
-  const topo = t0.insertRow();
-  cab.forEach(c => { const th = document.createElement('th'); th.textContent = c; topo.append(th); });
-  trocas.forEach(t => {
-    const linha = t0.insertRow();
-    const botoes = t.status !== 'Pendente' ? [] : [['Aprovar', 'ok', 'Aprovada'], ['Recusar', 'del', 'Recusada']].map(([rotulo, classe, status]) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = rotulo; b.className = classe;
-      b.onclick = async () => {
-        if (!await confirmar(rotulo + ' a troca de ' + t.sNome + '?')) return;
-        try {
-          await updateDoc(doc(db, 'trocas', t.id), { status, analisadoPor: auth.currentUser.email, analisadoEm: serverTimestamp() });
-        } catch (x) { console.error(x); aviso('Não foi possível registrar a decisão.', 'erro'); }
-      };
-      return b;
-    });
-    [`${t.sNome} | Mat. ${t.sMat} | ${t.sPosto}`, `${dataBr(t.sData)} - ${t.motivo}`,
-      `${t.tNome} | RE ${t.tRe} | ${t.tPosto} | Trabalha em ${dataBr(t.sData)} no lugar de ${t.sNome}, que paga em ${dataBr(t.tData)}`,
-      t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status, botoes
-    ].forEach((c, i) => {
-      const td = linha.insertCell();
-      td.dataset.label = cab[i];
-      Array.isArray(c) ? td.append(...c) : td.textContent = c;
-    });
-  });
-  if (!trocas.length) t0.insertRow().insertCell().textContent = 'Nenhuma troca para você.';
-}
+const painel = criarPainel({
+  detalhes: t => [
+    ['Solicitante', `${t.sNome} (matrícula ${t.sMat}) - ${t.sPosto}`],
+    ['Motivo', t.motivo], ['Folga em', dataBr(t.sData)],
+    ['Quem vai cobrir', `${t.tNome} (RE ${t.tRe}) - ${t.tPosto}`],
+    ['Cobertura', `${t.tNome} trabalha em ${dataBr(t.sData)} no lugar de ${t.sNome}, que paga em ${dataBr(t.tData)}`],
+    ['Status', t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status]
+  ],
+  botoes: t => (t.status !== 'Pendente' ? [] : [['Aprovar', 'ok', 'Aprovada'], ['Recusar', 'del', 'Recusada']].map(([rotulo, classe, status]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = rotulo; b.className = classe;
+    b.onclick = async () => {
+      if (!await confirmar(rotulo + ' a troca de ' + t.sNome + '?')) return;
+      try {
+        await updateDoc(doc(db, 'trocas', t.id), { status, analisadoPor: auth.currentUser.email, analisadoEm: serverTimestamp() });
+      } catch (x) { console.error(x); aviso('Não foi possível registrar a decisão.', 'erro'); }
+    };
+    return b;
+  }))
+});
 
 function entrar(nome) {
-  $('eu').textContent = 'Trocas para aprovação - ' + nome;
+  $('eu').textContent = nome;
   mostrar('area');
   botaoAvisos($('sair').parentNode);
   const novas = detectorDeNovas('Nova troca para aprovar');
   parar = onSnapshot(query(collection(db, 'trocas'), where('sSup', '==', nome)),
-    s => { novas(s); desenhar(s.docs.map(d => ({ ...d.data(), id: d.id }))); },
+    s => { novas(s); painel.atualizar(s.docs.map(d => ({ ...d.data(), id: d.id }))); },
     x => { console.error(x); aviso('Não foi possível carregar as trocas.', 'erro'); });
 }
 

@@ -4,6 +4,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction, updateDoc, serverTimestamp, query, orderBy }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { criarPainel } from "./lista.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, vazio, opcoes, simples, emailDe, emailSup, quemAnalisou, nomeAnalise, aviso, confirmar, pedir, erroLogin } from "./comum.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -126,6 +127,26 @@ $('gerarPendentes').onclick = async () => {
   aviso(linhas.length + ' acesso(s) criado(s).' + (erros.length ? '\nNão criados:\n' + erros.join('\n') : ''));
 };
 
+const painel = criarPainel({
+  extras: [{ id: 'cadastros', rotulo: 'Cadastros e listas', icone: '⚙️', vista: 'vistaCadastros' }],
+  detalhes: t => [
+    ['Protocolo', t.id], ['Registrada em', hora(t.criado) || 'agora'],
+    ['Solicitante', `${t.sNome} (matrícula ${t.sMat}, CPF ${cpfDe(t.sMat)})`], ['Posto do solicitante', t.sPosto],
+    ['Motivo', t.motivo], ['Folga em', dataBr(t.sData)],
+    ['Quem vai cobrir', `${t.tNome} (RE ${t.tRe}) - ${t.tPosto}`],
+    ['Cobertura', `${t.tNome} trabalha em ${dataBr(t.sData)} no lugar de ${t.sNome}, que paga em ${dataBr(t.tData)}`],
+    ['Supervisor', t.sSup === t.tSup ? t.sSup : `${t.sSup} / ${t.tSup}`],
+    ['Status', t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status]
+  ],
+  botoes: t => (t.status === 'Pendente' ? [['Aprovar', 'ok', 'Aprovada'], ['Recusar', 'del', 'Recusada']] : []).map(([rotulo, classe, status]) =>
+    botao(rotulo, classe + ' noprint', async () => {
+      if (!await confirmar(rotulo + ' a troca de ' + t.sNome + '? A decisão não pode ser desfeita pelo painel.')) return;
+      updateDoc(doc(db, 'trocas', t.id),
+        { status, analisadoPor: auth.currentUser.email, analisadoEm: serverTimestamp() }).catch(falhou);
+    }))
+});
+$('eu').textContent = 'Administrador';
+
 function desenhar() {
   const cs = [...colabs].sort((a, b) => a.nome.localeCompare(b.nome));
   opcoes('cPosto', simples(L.postos));
@@ -162,20 +183,7 @@ function desenhar() {
       if (await confirmar('Excluir "' + v + '"?')) alterar(d => d[k] = d[k].filter(x => x !== v)).catch(falhou);
     };
   });
-  tabela('tabSol', ['Protocolo', 'Solicitante', 'Folga em / motivo', 'Quem vai cobrir', 'Supervisor', 'Status', ''], trocas.map(t => [
-    t.id,
-    `${t.sNome} | Mat. ${t.sMat} | CPF ${cpfDe(t.sMat)} | ${t.sPosto}`,
-    `${dataBr(t.sData)} - ${t.motivo}`,
-    `${t.tNome} | RE ${t.tRe} | ${t.tPosto} | Trabalha em ${dataBr(t.sData)} no lugar de ${t.sNome}, que paga em ${dataBr(t.tData)}`,
-    t.sSup === t.tSup ? t.sSup : `${t.sSup} / ${t.tSup}`,
-    t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status,
-    (t.status === 'Pendente' ? [['Aprovar', 'ok', 'Aprovada'], ['Recusar', 'del', 'Recusada']] : []).map(([rotulo, classe, status]) =>
-      botao(rotulo, classe + ' noprint', async () => {
-        if (!await confirmar(rotulo + ' a troca de ' + t.sNome + '? A decisão não pode ser desfeita pelo painel.')) return;
-        updateDoc(doc(db, 'trocas', t.id),
-          { status, analisadoPor: auth.currentUser.email, analisadoEm: serverTimestamp() }).catch(falhou);
-      }))
-  ]));
+  painel.atualizar(trocas);
 }
 
 $('fColab').onsubmit = async e => {
