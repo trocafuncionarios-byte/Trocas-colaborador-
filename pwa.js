@@ -1,3 +1,4 @@
+import { aviso } from "./comum.js";
 // PWA + avisos de nova troca (funcionam com o app aberto ou em segundo plano recente)
 const dataBr = d => d ? d.split('-').reverse().join('/') : '';
 let titulo0 = document.title, pendentes = 0;
@@ -26,18 +27,30 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { pendentes = 0; document.title = titulo0; }
 });
 
-// Botão para o usuário permitir avisos (o navegador exige um toque)
+// Botão para o usuário permitir avisos (o navegador exige um toque). Fica sempre visível para mostrar o estado.
 export function botaoAvisos(onde) {
-  if (!('Notification' in window) || Notification.permission === 'granted' || onde.querySelector('.btn-avisos')) return;
+  if (onde.querySelector('.btn-avisos')) return;
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'sec btn-avisos';
-  b.textContent = Notification.permission === 'denied' ? '🔕 Avisos bloqueados no navegador' : '🔔 Ativar avisos';
+  const estado = () => {
+    const p = 'Notification' in window ? Notification.permission : 'indisponivel';
+    b.textContent = p === 'granted' ? '🔔 Avisos ativados (toque para testar)' :
+      p === 'denied' ? '🔕 Avisos bloqueados (toque para ver como liberar)' :
+      p === 'indisponivel' ? '🔕 Este aparelho não aceita avisos' : '🔔 Ativar avisos';
+  };
+  estado();
   b.onclick = async () => {
+    if (!('Notification' in window)) return aviso('Este navegador não aceita avisos. Use o Chrome e instale o app na tela inicial.', 'erro');
     if (Notification.permission === 'denied') {
-      return alert('Os avisos estão bloqueados. Toque no cadeado ao lado do endereço do site, vá em Permissões e permita Notificações.');
+      return aviso('Os avisos estão bloqueados. Toque no cadeado ao lado do endereço do site (ou em Informações do app), abra Permissões e permita Notificações.', 'erro');
     }
-    const r = await Notification.requestPermission();
-    if (r === 'granted') { b.remove(); notificar('Avisos ativados', 'Você será avisado quando chegar uma nova troca.', 'teste'); }
+    if (Notification.permission === 'default') {
+      const r = await Notification.requestPermission();
+      estado();
+      if (r !== 'granted') return aviso('Você não permitiu os avisos. Toque de novo em Ativar avisos e escolha Permitir.', 'erro');
+    }
+    await notificar('Avisos ativados', 'Você será avisado quando chegar uma nova troca.', 'teste');
+    aviso('Avisos ativados neste aparelho. Mantenha o app aberto para receber.', 'sucesso');
   };
   onde.prepend(b);
 }
