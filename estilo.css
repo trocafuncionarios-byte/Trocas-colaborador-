@@ -2,7 +2,9 @@
 :root{--azul:#1d62a8;--escuro:#123a63;--texto:#1b2533;--suave:#5b6777}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);min-height:100vh;
   background:linear-gradient(160deg,#e6eef8,#f6f8fb 45%,#e9edf5) fixed}
-header{background:linear-gradient(135deg,#1c5690,#0c2744);color:#fff;padding:12px 16px;box-shadow:0 6px 18px #0c274455}
+header{background:linear-gradient(135deg,#1c5690,#0c2744);color:#fff;padding:10px 16px;box-shadow:0 6px 18px #0c274455;display:flex;align-items:center;gap:12px}
+header .logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 8px #00c8f888)}
+header small{display:block;color:#bfe6ff;font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.75;margin-top:1px}
 h1{font-size:clamp(19px,4vw,24px);margin:0;text-shadow:0 2px 3px #0007}
 h2{font-size:18px;margin:0 0 14px;color:var(--escuro)}h3{font-size:15px;margin:20px 0 10px}
 main{width:100%;padding:12px}
@@ -113,3 +115,8 @@ details[open] summary{grid-column:1/-1}
   .cab .sub{grid-column:2;grid-row:1}.cab .bd{grid-row:1;grid-column:3}
 }
 @media print{.lista .corpo.hide{display:grid!important}.layout{display:block}.gaveta,.menu{display:none!important}}
+
+footer{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 22px;padding:0 16px;text-align:left;font-size:11.5px;line-height:1.45;color:var(--suave)}
+footer img{flex:none;opacity:.9}footer b{color:var(--escuro);letter-spacing:.5px}
+.login-logo{display:block;margin:0 auto 6px;width:84px;height:84px;filter:drop-shadow(0 4px 10px #0d387866)}
+@media print{header .logo{filter:none}}

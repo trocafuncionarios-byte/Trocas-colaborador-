@@ -14,7 +14,7 @@ export async function notificar(titulo, corpo, tag) {
   }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const icone = document.querySelector('link[rel=icon]')?.href;
-  const opcoes = { body: corpo, tag, icon: icone, badge: icone,
+  const opcoes = { body: corpo, tag, icon: icone, badge: 'badge-96.png',
     vibrate: [200, 100, 200], data: { url: location.href } };
   try {
     const reg = await navigator.serviceWorker.ready;
