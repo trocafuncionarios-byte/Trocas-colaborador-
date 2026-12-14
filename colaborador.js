@@ -1,11 +1,11 @@
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence,
   updatePassword, reauthenticateWithCredential, EmailAuthProvider }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { doc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, onSnapshot }
+import { doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, onSnapshot }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { criarPainel } from "./lista.js";
 import { registrarPwa } from "./pwa.js";
-import { app, db, $, vazio, opcoes, simples, emailDe, quemAnalisou, aviso, pedir, erroLogin } from "./comum.js";
+import { emailAcesso, app, db, $, vazio, opcoes, simples, emailDe, quemAnalisou, aviso, pedir, erroLogin } from "./comum.js";
 
 const auth = getAuth(app);
 let L = vazio(), eu = '', parar = [], partes = [];
@@ -98,10 +98,54 @@ $('fLogin').onsubmit = async e => {
   e.preventDefault();
   try {
     await setPersistence(auth, browserSessionPersistence);
-    await signInWithEmailAndPassword(auth, emailDe($('mat').value), $('senha').value);
+    await signInWithEmailAndPassword(auth, await emailAcesso($('mat').value), $('senha').value);
     $('senha').value = '';
   } catch (x) { console.error(x); aviso(erroLogin(x), 'erro'); }
 };
+// ---- pedidos de cadastro e de nova senha (sem login) ----
+const telas = ['fLogin', 'fCad', 'fEsq'];
+const ir = t => telas.forEach(i => $(i).classList.toggle('hide', i !== t));
+document.querySelectorAll('.voltar').forEach(b => b.onclick = () => ir('fLogin'));
+$('irEsq').onclick = () => ir('fEsq');
+$('irCad').onclick = async () => {
+  ir('fCad');
+  try {
+    const postos = (await getDoc(doc(db, 'publico', 'postos'))).data()?.postos || [];
+    opcoes('pcPosto', postos.map(p => [p, p]));
+  } catch (x) { console.error(x); aviso('Não foi possível carregar os postos. Tente de novo mais tarde.', 'erro'); }
+};
+const cpfOk = c => {
+  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+  return [9, 10].every(n => { let s = 0; for (let i = 0; i < n; i++) s += c[i] * (n + 1 - i); return (s * 10 % 11) % 10 == c[n]; });
+};
+const matOk = m => /^[A-Za-z0-9_-]{1,30}$/.test(m);
+async function enviarPedido(e, id, dados, erro, ok) {
+  e.preventDefault();
+  const botao = e.target.querySelector('button');
+  botao.disabled = true;
+  try {
+    await setDoc(doc(db, 'pedidos', id), { ...dados, criado: serverTimestamp() });
+    e.target.reset(); ir('fLogin');
+    aviso(ok, 'sucesso');
+  } catch (x) { console.error(x); aviso(erro, 'erro'); }
+  botao.disabled = false;
+}
+$('fCad').onsubmit = e => {
+  const mat = $('pcMat').value.trim(), cpf = $('pcCpf').value.replace(/\D/g, '');
+  if (!matOk(mat)) { e.preventDefault(); return aviso('A matrícula deve ter só letras, números, - ou _.', 'erro'); }
+  if (!cpfOk(cpf)) { e.preventDefault(); return aviso('CPF inválido.', 'erro'); }
+  return enviarPedido(e, 'cad_' + mat, { tipo: 'cad', mat, nome: $('pcNome').value.trim(), cpf, re: $('pcRe').value.trim(), posto: $('pcPosto').value },
+    'Não foi possível enviar. Talvez essa matrícula já esteja cadastrada ou você já enviou um pedido. Fale com o administrador.',
+    'Pedido enviado. Aguarde o administrador ou o supervisor liberar o seu acesso.');
+};
+$('fEsq').onsubmit = e => {
+  const mat = $('peMat').value.trim(), cpf = $('peCpf').value.replace(/\D/g, '');
+  if (!matOk(mat)) { e.preventDefault(); return aviso('Matrícula inválida.', 'erro'); }
+  return enviarPedido(e, 'senha_' + mat, { tipo: 'senha', mat, cpf },
+    'Não foi possível enviar. Confira a matrícula e o CPF, ou veja se você já enviou um pedido. Fale com o administrador.',
+    'Pedido enviado. O administrador ou o supervisor vai gerar uma nova senha e entregar a você.');
+};
+
 $('sair').onclick = () => signOut(auth).then(() => location.reload());
 $('trocarSenha').onclick = async () => {
   const atual = await pedir('Digite a senha atual:'), nova = atual && await pedir('Digite a nova senha (mínimo 8 caracteres):');
@@ -140,7 +184,7 @@ $('fNova').onsubmit = async e => {
 
 onAuthStateChanged(auth, async user => {
   parar.forEach(p => p()); parar = []; partes = [];
-  $('area').classList.add('hide'); $('fNova').classList.add('hide'); $('fLogin').classList.remove('hide');
+  $('area').classList.add('hide'); $('fNova').classList.add('hide'); $('fCad').classList.add('hide'); $('fEsq').classList.add('hide'); $('fLogin').classList.remove('hide');
   if (!user) return;
   try {
     const acesso = await getDoc(doc(db, 'usuarios', user.uid));

@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig, DOMINIO_LOGIN } from "./firebase-config.js";
 
 export const app = initializeApp(firebaseConfig);
@@ -7,6 +7,12 @@ export const db = getFirestore(app);
 export const $ = id => document.getElementById(id);
 // O login do colaborador é a matrícula; o Firebase exige o formato de e-mail
 export const emailDe = mat => mat.trim().toLowerCase() + '@colab.' + DOMINIO_LOGIN;
+// Quem pediu nova senha recebe um login novo (versão 2, 3...); a versão atual fica em publico/acessos
+export async function emailAcesso(mat) {
+  let n = 1;
+  try { n = (await getDoc(doc(db, 'publico', 'acessos'))).data()?.[mat.trim().toLowerCase()] || 1; } catch (x) { console.error(x); }
+  return n > 1 ? mat.trim().toLowerCase() + '.v' + n + '@colab.' + DOMINIO_LOGIN : emailDe(mat);
+}
 export const emailSup = usuario => usuario.trim().toLowerCase() + '@sup.' + DOMINIO_LOGIN;
 // Nome de quem decidiu: o supervisor só aprova trocas dele (regra do banco), então é o supervisor da troca
 export const nomeAnalise = t => !t.analisadoPor ? '' :

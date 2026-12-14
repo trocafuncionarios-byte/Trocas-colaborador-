@@ -5,6 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction, updateDoc, serverTimestamp, query, orderBy }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { criarPainel } from "./lista.js";
+import { observarPedidos, estado as estadoPed } from "./pedidos.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, vazio, opcoes, simples, emailDe, emailSup, quemAnalisou, nomeAnalise, aviso, confirmar, pedir, erroLogin } from "./comum.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -57,6 +58,7 @@ async function alterar(fn) {
     const dados = { ...vazio(), ...snap.data() };
     fn(dados, tx);
     tx.set(refListas, dados);
+    tx.set(doc(db, 'publico', 'postos'), { postos: dados.postos });   // lista pública de postos (tela de cadastro)
   });
 }
 function gravarColab(dados, tx, c) {
@@ -73,7 +75,7 @@ function problema(c, outros) {
 }
 
 // Usa uma segunda conexão para o administrador não ser desconectado
-let authNovo, comAcesso = null;
+let authNovo, comAcesso = null, postosEnviados = '';
 const usuarioValido = mat => /^[A-Za-z0-9_-]+$/.test(mat);
 function gerarSenha() {
   // sem caracteres fáceis de confundir (0/O, 1/l/I)
@@ -128,7 +130,8 @@ $('gerarPendentes').onclick = async () => {
 };
 
 const painel = criarPainel({
-  extras: [{ id: 'cadastros', rotulo: 'Cadastros e listas', icone: '⚙️', vista: 'vistaCadastros' }],
+  extras: [{ id: 'pedidos', rotulo: 'Pedidos de acesso', icone: '🔑', vista: 'vistaPedidos', contar: () => estadoPed.n },
+    { id: 'cadastros', rotulo: 'Cadastros e listas', icone: '⚙️', vista: 'vistaCadastros' }],
   detalhes: t => [
     ['Protocolo', t.id], ['Registrada em', hora(t.criado) || 'agora'],
     ['Solicitante', `${t.sNome} (matrícula ${t.sMat}, CPF ${cpfDe(t.sMat)})`], ['Posto do solicitante', t.sPosto],
@@ -286,7 +289,12 @@ onAuthStateChanged(auth, async user => {
   parar = [
     onSnapshot(collection(db, 'aprovadores'), s => { aprovadores = s.docs.map(d => ({ ...d.data(), uid: d.id })); desenhar(); }, falhou),
     onSnapshot(collection(db, 'usuarios'), s => { comAcesso = new Set(s.docs.map(d => d.data().mat)); desenhar(); }, falhou),
-    onSnapshot(refListas, s => { L = { ...vazio(), ...s.data() }; desenhar(); }, falhou),
+    onSnapshot(refListas, s => {
+      L = { ...vazio(), ...s.data() }; desenhar();
+      const p = JSON.stringify(L.postos);
+      if (p !== postosEnviados) { postosEnviados = p; setDoc(doc(db, 'publico', 'postos'), { postos: L.postos }).catch(console.error); }
+    }, falhou),
+    observarPedidos(painel),
     onSnapshot(collection(db, 'colaboradores'), s => { colabs = s.docs.map(d => d.data()); desenhar(); }, falhou),
     onSnapshot(query(collection(db, 'trocas'), orderBy('criado', 'desc')),
       s => { novas(s); trocas = s.docs.map(d => ({ ...d.data(), id: d.id })); desenhar(); }, falhou)

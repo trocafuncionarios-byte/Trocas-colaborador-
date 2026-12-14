@@ -34,7 +34,7 @@ export function criarPainel({ detalhes, botoes, extras = [], extrasAntes = false
     itens.forEach(i => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'item' + (i.id === atual ? ' ativo' : '');
-      const n = i.vista ? '' : (i.id === 'todas' ? trocas.length : trocas.filter(t => t.status === i.id).length);
+      const n = i.contar ? i.contar() : i.vista ? '' : (i.id === 'todas' ? trocas.length : trocas.filter(t => t.status === i.id).length);
       b.innerHTML = `<span class="ic">${i.icone}</span><span class="tx"></span>${n === '' ? '' : '<span class="n"></span>'}`;
       b.querySelector('.tx').textContent = i.rotulo;
       if (n !== '') b.querySelector('.n').textContent = n;
@@ -88,5 +88,5 @@ export function criarPainel({ detalhes, botoes, extras = [], extrasAntes = false
     if (!lista.length) { const v = document.createElement('li'); v.className = 'vazia'; v.textContent = 'Nenhuma troca nesta categoria.'; ul.append(v); }
   }
 
-  return { atualizar(t) { trocas = t; desenhar(); }, selecionar(id) { atual = id; desenhar(); } };
+  return { menu: desenhar, atualizar(t) { trocas = t; desenhar(); }, selecionar(id) { atual = id; desenhar(); } };
 }
