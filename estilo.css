@@ -154,3 +154,5 @@ footer img{flex:none;opacity:.9}footer b{color:var(--escuro);letter-spacing:.5px
 .rank{display:grid;gap:10px}.rk{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13.5px}
 .rk .fita{grid-column:1/3;display:block;height:10px;border-radius:6px;background:linear-gradient(180deg,#5aa2e6,#1d62a8);box-shadow:0 3px 0 #123a63}
 @media(max-width:560px){.kpi .kv{font-size:26px}}
+.kpi.clic{cursor:pointer;user-select:none}.kpi.clic:active{transform:perspective(600px) translateY(4px);box-shadow:0 2px 0 var(--b),0 6px 10px #1b3a5f40}
+.kpi.clic::after{content:'ver lista ›';font-size:11px;opacity:.85;margin-top:2px}

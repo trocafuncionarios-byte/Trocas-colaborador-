@@ -130,7 +130,7 @@ $('gerarPendentes').onclick = async () => {
   aviso(linhas.length + ' acesso(s) criado(s).' + (erros.length ? '\nNão criados:\n' + erros.join('\n') : ''));
 };
 
-const dash = criarDashboard();
+const dash = criarDashboard((st, fn, r) => painel.abrir(st, fn, r));
 const painel = criarPainel({
   extras: [{ id: 'dash', rotulo: 'Dashboard', icone: '📊', vista: 'vistaDash' },
     { id: 'pedidos', rotulo: 'Pedidos de acesso', icone: '🔑', vista: 'vistaPedidos', contar: () => estadoPed.n },

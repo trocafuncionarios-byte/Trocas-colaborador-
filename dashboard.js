@@ -9,12 +9,14 @@ const dataBr = d => d ? d.split('-').reverse().join('/') : '';
 const contar = (lista, f) => { const m = new Map(); lista.forEach(t => { const k = f(t); m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
 const tempo = s => s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min' : s < DIA ? (s / 3600).toFixed(1).replace('.', ',') + ' h' : (s / DIA).toFixed(1).replace('.', ',') + ' dias';
 
-export function criarDashboard() {
+export function criarDashboard(abrir) {
   let trocas = [];
-  const f = { sup: '', posto: '', dias: '0' };
+  const f = { sup: '', posto: '', colab: '', dias: '0' };
+  const doColab = t => !f.colab || t.sNome === f.colab || t.tNome === f.colab;
   const ligar = (id, k) => $(id).onchange = e => { f[k] = e.target.value; desenhar(); };
+  $('dColab').oninput = e => { f.colab = e.target.value.trim(); desenhar(); };
   ligar('dSup', 'sup'); ligar('dPosto', 'posto'); ligar('dPeriodo', 'dias');
-  $('dLimpar').onclick = () => { Object.assign(f, { sup: '', posto: '', dias: '0' }); $('dPeriodo').value = '0'; desenhar(); };
+  $('dLimpar').onclick = () => { Object.assign(f, { sup: '', posto: '', colab: '', dias: '0' }); $('dPeriodo').value = '0'; $('dColab').value = ''; desenhar(); };
 
   function opcoes(id, valores, rotulo) {
     const s = $(id), atual = f[id === 'dSup' ? 'sup' : 'posto'];
@@ -23,8 +25,14 @@ export function criarDashboard() {
     f[id === 'dSup' ? 'sup' : 'posto'] = s.value;
   }
 
-  function cartao(rotulo, valor, cor, nota) {
+  let pred = () => true, rotulo = '';
+  function cartao(rotulo, valor, cor, nota, status, extra) {
     const c = el('div', 'kpi ' + cor);
+    if (status) {
+      c.classList.add('clic'); c.tabIndex = 0; c.setAttribute('role', 'button');
+      c.onclick = () => abrir(status, t => pred(t) && (!extra || extra(t)), rotuloFiltros());
+      c.onkeydown = e => { if (e.key === 'Enter') c.onclick(); };
+    }
     c.append(el('span', 'kr', rotulo), el('b', 'kv', valor), el('small', '', nota || ''));
     return c;
   }
@@ -37,24 +45,27 @@ export function criarDashboard() {
     return b;
   };
 
+  const rotuloFiltros = () => [f.sup, f.posto, f.colab, +f.dias ? 'últimos ' + f.dias + ' dias' : ''].filter(Boolean).join(' · ');
   function desenhar() {
     opcoes('dSup', [...new Set(trocas.map(t => t.sSup))].sort((a, b) => a.localeCompare(b)), 'Todos os supervisores');
     opcoes('dPosto', [...new Set(trocas.map(t => t.sPosto))].sort((a, b) => a.localeCompare(b)), 'Todos os postos');
+    $('dColabs').replaceChildren(...[...new Set(trocas.flatMap(t => [t.sNome, t.tNome]))].sort((a, b) => a.localeCompare(b)).map(v => new Option(v, v)));
     const corte = +f.dias ? Date.now() / 1000 - f.dias * DIA : 0;
-    const base = trocas.filter(t => (!f.posto || t.sPosto === f.posto) && seg(t) >= corte);
+    const base = trocas.filter(t => (!f.posto || t.sPosto === f.posto) && doColab(t) && seg(t) >= corte);
     const L = base.filter(t => !f.sup || t.sSup === f.sup);
+    pred = t => doColab(t) && (!f.sup || t.sSup === f.sup) && (!f.posto || t.sPosto === f.posto) && seg(t) >= (+f.dias ? Date.now() / 1000 - f.dias * DIA : 0);
     const n = s => L.filter(t => t.status === s).length;
     const ap = n('Aprovada'), pe = n('Pendente'), re = n('Recusada');
     const dec = L.filter(t => t.analisadoEm?.seconds && t.criado?.seconds);
     const medio = dec.length ? dec.reduce((s, t) => s + t.analisadoEm.seconds - t.criado.seconds, 0) / dec.length : 0;
 
     $('dKpis').replaceChildren(
-      cartao('Total de trocas', L.length, 'azul', f.sup || 'Todos os supervisores'),
-      cartao('Aprovadas', ap, 'ver', pct(ap, L.length) + ' do total'),
-      cartao('Pendentes', pe, 'amb', 'aguardando análise'),
-      cartao('Recusadas', re, 'verm', pct(re, L.length) + ' do total'),
-      cartao('Taxa de aprovação', pct(ap, ap + re), 'azul', 'entre as analisadas'),
-      cartao('Tempo médio', dec.length ? tempo(medio) : '-', 'cinza', 'até a decisão'));
+      cartao('Total de trocas', L.length, 'azul', f.sup || 'Todos os supervisores', 'todas'),
+      cartao('Aprovadas', ap, 'ver', pct(ap, L.length) + ' do total', 'Aprovada'),
+      cartao('Pendentes', pe, 'amb', 'aguardando análise', 'Pendente'),
+      cartao('Recusadas', re, 'verm', pct(re, L.length) + ' do total', 'Recusada'),
+      cartao('Taxa de aprovação', pct(ap, ap + re), 'azul', 'entre as analisadas', 'todas', t => t.status !== 'Pendente'),
+      cartao('Tempo médio', dec.length ? tempo(medio) : '-', 'cinza', 'até a decisão', 'todas', t => t.status !== 'Pendente'));
 
     // por supervisor (ignora o filtro de supervisor, para comparar; clicar filtra)
     const sups = [...new Set(base.map(t => t.sSup))].map(s => {

@@ -11,7 +11,7 @@ const recente = t => t.criado?.seconds ?? 1e12;   // troca recém-enviada (ainda
 
 // detalhes(t) -> [[rótulo, valor], ...]; botoes(t) -> [elementos]; extras -> itens extras da gaveta
 export function criarPainel({ detalhes, botoes, extras = [], extrasAntes = false, inicial = 'Pendente', prefixo = '' }) {
-  let trocas = [], atual = inicial;
+  let trocas = [], atual = inicial, filtro = null, rotFiltro = '';
   const abertos = new Set();
   const itens = extrasAntes ? [...extras, ...ST] : [...ST, ...extras];
 
@@ -38,7 +38,7 @@ export function criarPainel({ detalhes, botoes, extras = [], extrasAntes = false
       b.innerHTML = `<span class="ic">${i.icone}</span><span class="tx"></span>${n === '' ? '' : '<span class="n"></span>'}`;
       b.querySelector('.tx').textContent = i.rotulo;
       if (n !== '') b.querySelector('.n').textContent = n;
-      b.onclick = () => { atual = i.id; abrirGaveta(false); desenhar(); };
+      b.onclick = () => { atual = i.id; filtro = null; rotFiltro = ''; abrirGaveta(false); desenhar(); };
       nav.append(b);
     });
   }
@@ -80,13 +80,14 @@ export function criarPainel({ detalhes, botoes, extras = [], extrasAntes = false
     extras.forEach(e => $(e.vista).classList.toggle('hide', e.id !== atual));
     if (extra) return;
     const nome = ST.find(s => s.id === atual).rotulo;
-    const lista = trocas.filter(t => atual === 'todas' || t.status === atual)
+    const lista = trocas.filter(t => (atual === 'todas' || t.status === atual) && (!filtro || filtro(t)))
       .sort((a, b) => recente(b) - recente(a));
-    $('tituloLista').textContent = `${prefixo}${nome} (${lista.length})`;
+    $('tituloLista').textContent = `${prefixo}${nome} (${lista.length})${rotFiltro ? ' · ' + rotFiltro : ''}`;
     const ul = $('lista');
     ul.replaceChildren(...lista.map(linha));
     if (!lista.length) { const v = document.createElement('li'); v.className = 'vazia'; v.textContent = 'Nenhuma troca nesta categoria.'; ul.append(v); }
   }
 
-  return { menu: desenhar, atualizar(t) { trocas = t; desenhar(); }, selecionar(id) { atual = id; desenhar(); } };
+  return { menu: desenhar, atualizar(t) { trocas = t; desenhar(); }, selecionar(id) { atual = id; filtro = null; rotFiltro = ''; desenhar(); },
+    abrir(id, fn, rot) { atual = id; filtro = fn; rotFiltro = rot || ''; desenhar(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
 }
