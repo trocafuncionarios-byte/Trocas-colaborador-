@@ -7,10 +7,10 @@ export const db = getFirestore(app);
 export const $ = id => document.getElementById(id);
 // O login do colaborador é a matrícula; o Firebase exige o formato de e-mail
 export const emailDe = mat => mat.trim().toLowerCase() + '@colab.' + DOMINIO_LOGIN;
-// Quem pediu nova senha recebe um login novo (versão 2, 3...); a versão atual fica em publico/acessos
+// Quem recuperou a senha recebe um login novo (versão 2, 3...); a versão atual fica em acessos/{matrícula}
 export async function emailAcesso(mat) {
   let n = 1;
-  try { n = (await getDoc(doc(db, 'publico', 'acessos'))).data()?.[mat.trim().toLowerCase()] || 1; } catch (x) { console.error(x); }
+  try { n = (await getDoc(doc(db, 'acessos', mat.trim().toLowerCase()))).data()?.n || 1; } catch (x) { console.error(x); }
   return n > 1 ? mat.trim().toLowerCase() + '.v' + n + '@colab.' + DOMINIO_LOGIN : emailDe(mat);
 }
 export const emailSup = usuario => usuario.trim().toLowerCase() + '@sup.' + DOMINIO_LOGIN;

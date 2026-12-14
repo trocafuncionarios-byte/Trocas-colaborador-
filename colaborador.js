@@ -1,8 +1,9 @@
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence,
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence,
   updatePassword, reauthenticateWithCredential, EmailAuthProvider }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, onSnapshot }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { DOMINIO_LOGIN } from "./firebase-config.js";
 import { criarPainel } from "./lista.js";
 import { registrarPwa } from "./pwa.js";
 import { emailAcesso, app, db, $, vazio, opcoes, simples, emailDe, quemAnalisou, aviso, pedir, erroLogin } from "./comum.js";
@@ -102,7 +103,7 @@ $('fLogin').onsubmit = async e => {
     $('senha').value = '';
   } catch (x) { console.error(x); aviso(erroLogin(x), 'erro'); }
 };
-// ---- pedidos de cadastro e de nova senha (sem login) ----
+// ---- cadastro e recuperação de senha (sem login) ----
 const telas = ['fLogin', 'fCad', 'fEsq'];
 const ir = t => telas.forEach(i => $(i).classList.toggle('hide', i !== t));
 document.querySelectorAll('.voltar').forEach(b => b.onclick = () => ir('fLogin'));
@@ -111,39 +112,59 @@ $('irCad').onclick = async () => {
   ir('fCad');
   try {
     const postos = (await getDoc(doc(db, 'publico', 'postos'))).data()?.postos || [];
-    opcoes('pcPosto', postos.map(p => [p, p]));
-  } catch (x) { console.error(x); aviso('Não foi possível carregar os postos. Tente de novo mais tarde.', 'erro'); }
+    $('listaPostos').replaceChildren(...postos.map(p => new Option(p, p)));
+  } catch (x) { console.error(x); }   // sem a lista, o colaborador digita o posto
 };
 const cpfOk = c => {
   if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
   return [9, 10].every(n => { let s = 0; for (let i = 0; i < n; i++) s += c[i] * (n + 1 - i); return (s * 10 % 11) % 10 == c[n]; });
 };
 const matOk = m => /^[A-Za-z0-9_-]{1,30}$/.test(m);
-async function enviarPedido(e, id, dados, erro, ok) {
+$('fCad').onsubmit = async e => {
   e.preventDefault();
+  const cpf = $('pcCpf').value.replace(/\D/g, '');
+  if (!cpfOk(cpf)) return aviso('CPF inválido.', 'erro');
   const botao = e.target.querySelector('button');
   botao.disabled = true;
   try {
-    await setDoc(doc(db, 'pedidos', id), { ...dados, criado: serverTimestamp() });
+    await setDoc(doc(db, 'pedidos', 'cad_' + cpf), { tipo: 'cad', nome: $('pcNome').value.trim(), cpf, re: $('pcRe').value.trim(),
+      posto: $('pcPosto').value.trim(), criado: serverTimestamp() });
     e.target.reset(); ir('fLogin');
-    aviso(ok, 'sucesso');
-  } catch (x) { console.error(x); aviso(erro, 'erro'); }
+    aviso('Pedido enviado. Aguarde o administrador ou o supervisor liberar o seu acesso.', 'sucesso');
+  } catch (x) {
+    console.error(x);
+    aviso('Não foi possível enviar. Talvez você já tenha enviado um pedido com este CPF. Fale com o administrador.', 'erro');
+  }
   botao.disabled = false;
-}
-$('fCad').onsubmit = e => {
-  const mat = $('pcMat').value.trim(), cpf = $('pcCpf').value.replace(/\D/g, '');
-  if (!matOk(mat)) { e.preventDefault(); return aviso('A matrícula deve ter só letras, números, - ou _.', 'erro'); }
-  if (!cpfOk(cpf)) { e.preventDefault(); return aviso('CPF inválido.', 'erro'); }
-  return enviarPedido(e, 'cad_' + mat, { tipo: 'cad', mat, nome: $('pcNome').value.trim(), cpf, re: $('pcRe').value.trim(), posto: $('pcPosto').value },
-    'Não foi possível enviar. Talvez essa matrícula já esteja cadastrada ou você já enviou um pedido. Fale com o administrador.',
-    'Pedido enviado. Aguarde o administrador ou o supervisor liberar o seu acesso.');
 };
-$('fEsq').onsubmit = e => {
-  const mat = $('peMat').value.trim(), cpf = $('peCpf').value.replace(/\D/g, '');
-  if (!matOk(mat)) { e.preventDefault(); return aviso('Matrícula inválida.', 'erro'); }
-  return enviarPedido(e, 'senha_' + mat, { tipo: 'senha', mat, cpf },
-    'Não foi possível enviar. Confira a matrícula e o CPF, ou veja se você já enviou um pedido. Fale com o administrador.',
-    'Pedido enviado. O administrador ou o supervisor vai gerar uma nova senha e entregar a você.');
+// Recuperar senha: o próprio colaborador cria um login novo (sem servidor não dá para trocar a senha de outro login)
+let recuperando = false;
+$('fEsq').onsubmit = async e => {
+  e.preventDefault();
+  const mat = $('peMat').value.trim(), cpf = $('peCpf').value.replace(/\D/g, ''), re = $('peRe').value.trim(), nova = $('peSenha1').value;
+  if (!matOk(mat)) return aviso('Matrícula inválida.', 'erro');
+  if (nova.length < 8) return aviso('A nova senha precisa ter pelo menos 8 caracteres.', 'erro');
+  if (nova !== $('peSenha2').value) return aviso('As senhas não são iguais.', 'erro');
+  const botao = e.target.querySelector('button');
+  botao.disabled = true; recuperando = true;
+  let user;
+  try {
+    const chave = mat.toLowerCase();
+    const n = ((await getDoc(doc(db, 'acessos', chave))).data()?.n || 1) + 1;
+    await setPersistence(auth, browserSessionPersistence);
+    user = (await createUserWithEmailAndPassword(auth, `${chave}.v${n}@colab.${DOMINIO_LOGIN}`, nova)).user;
+    await setDoc(doc(db, 'usuarios', user.uid), { mat, trocarSenha: false, cpf, re });
+    await setDoc(doc(db, 'acessos', chave), { n });
+    e.target.reset();
+    await entrar(await getDoc(doc(db, 'usuarios', user.uid)));
+    aviso('Senha criada. A partir de agora entre com a nova senha.', 'sucesso');
+  } catch (x) {
+    console.error(x);
+    if (user) await user.delete().catch(() => {});
+    await signOut(auth).catch(() => {});
+    aviso('Não foi possível recuperar. Confira matrícula, CPF e RE exatamente como estão no cadastro. Se continuar, fale com o administrador.', 'erro');
+  }
+  recuperando = false; botao.disabled = false;
 };
 
 $('sair').onclick = () => signOut(auth).then(() => location.reload());
@@ -183,6 +204,7 @@ $('fNova').onsubmit = async e => {
 };
 
 onAuthStateChanged(auth, async user => {
+  if (recuperando) return;
   parar.forEach(p => p()); parar = []; partes = [];
   $('area').classList.add('hide'); $('fNova').classList.add('hide'); $('fCad').classList.add('hide'); $('fEsq').classList.add('hide'); $('fLogin').classList.remove('hide');
   if (!user) return;

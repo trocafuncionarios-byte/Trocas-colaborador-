@@ -28,24 +28,26 @@
 </form>
 <form id="fCad" class="card hide">
   <h2>Solicitar cadastro</h2>
-  <p class="nota">Preencha seus dados. O administrador ou o supervisor vai conferir e entregar a sua senha provisória.</p>
+  <p class="nota">Preencha seus dados. O administrador ou o supervisor vai conferir, completar a sua matrícula e entregar a sua senha provisória.</p>
   <div class="grid">
-    <label>Matrícula<input id="pcMat" required autocomplete="off"></label>
     <label>Nome completo<input id="pcNome" required autocomplete="name"></label>
     <label>CPF<input id="pcCpf" required inputmode="numeric" autocomplete="off" placeholder="somente números"></label>
     <label>RE<input id="pcRe" required autocomplete="off"></label>
-    <label>Posto de serviço<select id="pcPosto" required></select></label>
+    <label>Posto de serviço<input id="pcPosto" required list="listaPostos" autocomplete="off" placeholder="Escolha ou digite"><datalist id="listaPostos"></datalist></label>
   </div>
   <div class="row"><button>Enviar pedido</button><button type="button" class="sec voltar">Voltar</button></div>
 </form>
 <form id="fEsq" class="card hide">
   <h2>Esqueci minha senha</h2>
-  <p class="nota">Informe a matrícula e o CPF cadastrados. O administrador ou o supervisor vai gerar uma nova senha provisória e entregar a você.</p>
+  <p class="nota">Confirme seus dados cadastrados e crie uma nova senha. Você entra em seguida, sem precisar de ninguém.</p>
   <div class="grid">
     <label>Matrícula<input id="peMat" required autocomplete="off"></label>
     <label>CPF<input id="peCpf" required inputmode="numeric" autocomplete="off" placeholder="somente números"></label>
+    <label>RE<input id="peRe" required autocomplete="off"></label>
+    <label>Nova senha (mínimo 8)<input type="password" id="peSenha1" required minlength="8" autocomplete="new-password"></label>
+    <label>Repita a nova senha<input type="password" id="peSenha2" required minlength="8" autocomplete="new-password"></label>
   </div>
-  <div class="row"><button>Pedir nova senha</button><button type="button" class="sec voltar">Voltar</button></div>
+  <div class="row"><button>Salvar nova senha e entrar</button><button type="button" class="sec voltar">Voltar</button></div>
 </form>
 <form id="fNova" class="card hide">
   <h2>Primeiro acesso: crie sua senha</h2>
@@ -98,7 +100,7 @@
 </div>
 </div>
 </main>
-<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 8</small></span></footer>
+<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 9</small></span></footer>
 <script type="module" src="colaborador.js"></script>
 </body>
 </html>
