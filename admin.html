@@ -39,6 +39,25 @@
         <button id="imprimir" class="sec">Imprimir</button>
       </div>
     </div>
+    <div id="vistaDash" class="hide">
+      <div class="card filtros">
+        <h2>📊 Dashboard</h2>
+        <div class="grid">
+          <label>Supervisor<select id="dSup"></select></label>
+          <label>Posto<select id="dPosto"></select></label>
+          <label>Período<select id="dPeriodo"><option value="0">Todo o período</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></label>
+        </div>
+        <div class="row"><button type="button" id="dLimpar" class="sec">Limpar filtros</button></div>
+      </div>
+      <div id="dKpis" class="kpis"></div>
+      <div class="card"><h3>Trocas por supervisor</h3><small>Toque em um supervisor para filtrar.</small><div id="dSups"></div></div>
+      <div class="card"><h3>Trocas nos últimos 14 dias</h3><div id="dDias"></div></div>
+      <div class="grid">
+        <div class="card"><h3>Motivos mais usados</h3><div id="dMotivos"></div></div>
+        <div class="card"><h3>Postos com mais trocas</h3><div id="dPostos"></div></div>
+      </div>
+      <div class="card"><h3>Últimas trocas liberadas</h3><div id="dLiberadas"></div></div>
+    </div>
     <div id="vistaPedidos" class="card hide">
       <h2>Pedidos de acesso</h2>
       <p class="nota">Cadastros e senhas esquecidas enviados pelos colaboradores. Ao aprovar, o sistema mostra a senha provisória para você entregar.</p>
@@ -92,7 +111,7 @@
 </div>
 </div>
 </main>
-<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 9</small></span></footer>
+<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 10</small></span></footer>
 <script type="module" src="admin.js"></script>
 </body>
 </html>

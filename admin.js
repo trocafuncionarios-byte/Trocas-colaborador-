@@ -5,6 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction, updateDoc, serverTimestamp, query, orderBy }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { criarPainel } from "./lista.js";
+import { criarDashboard } from "./dashboard.js";
 import { observarPedidos, estado as estadoPed } from "./pedidos.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, vazio, opcoes, simples, emailDe, emailSup, quemAnalisou, nomeAnalise, aviso, confirmar, pedir, erroLogin } from "./comum.js";
@@ -129,8 +130,10 @@ $('gerarPendentes').onclick = async () => {
   aviso(linhas.length + ' acesso(s) criado(s).' + (erros.length ? '\nNão criados:\n' + erros.join('\n') : ''));
 };
 
+const dash = criarDashboard();
 const painel = criarPainel({
-  extras: [{ id: 'pedidos', rotulo: 'Pedidos de acesso', icone: '🔑', vista: 'vistaPedidos', contar: () => estadoPed.n },
+  extras: [{ id: 'dash', rotulo: 'Dashboard', icone: '📊', vista: 'vistaDash' },
+    { id: 'pedidos', rotulo: 'Pedidos de acesso', icone: '🔑', vista: 'vistaPedidos', contar: () => estadoPed.n },
     { id: 'cadastros', rotulo: 'Cadastros e listas', icone: '⚙️', vista: 'vistaCadastros' }],
   detalhes: t => [
     ['Protocolo', t.id], ['Registrada em', hora(t.criado) || 'agora'],
@@ -186,7 +189,7 @@ function desenhar() {
       if (await confirmar('Excluir "' + v + '"?')) alterar(d => d[k] = d[k].filter(x => x !== v)).catch(falhou);
     };
   });
-  painel.atualizar(trocas);
+  painel.atualizar(trocas); dash.atualizar(trocas);
 }
 
 $('fColab').onsubmit = async e => {
