@@ -60,7 +60,7 @@ export function criarDashboard(abrir) {
     const medio = dec.length ? dec.reduce((s, t) => s + t.analisadoEm.seconds - t.criado.seconds, 0) / dec.length : 0;
 
     $('dKpis').replaceChildren(
-      cartao('Total de trocas', L.length, 'azul', f.sup || 'Todos os supervisores', 'todas'),
+      cartao('Total de trocas', L.length, 'azul', f.sup || ($('dSup').closest('label').classList.contains('hide') ? 'Todas as suas trocas' : 'Todos os supervisores'), 'todas'),
       cartao('Aprovadas', ap, 'ver', pct(ap, L.length) + ' do total', 'Aprovada'),
       cartao('Pendentes', pe, 'amb', 'aguardando análise', 'Pendente'),
       cartao('Recusadas', re, 'verm', pct(re, L.length) + ' do total', 'Recusada'),
@@ -68,6 +68,7 @@ export function criarDashboard(abrir) {
       cartao('Tempo médio', dec.length ? tempo(medio) : '-', 'cinza', 'até a decisão', 'todas', t => t.status !== 'Pendente'));
 
     // por supervisor (ignora o filtro de supervisor, para comparar; clicar filtra)
+    if (!$('dSups').closest('.soAdmin')?.classList.contains('hide')) {
     const sups = [...new Set(base.map(t => t.sSup))].map(s => {
       const x = base.filter(t => t.sSup === s);
       return { s, total: x.length, a: x.filter(t => t.status === 'Aprovada').length, p: x.filter(t => t.status === 'Pendente').length, r: x.filter(t => t.status === 'Recusada').length };
@@ -85,6 +86,7 @@ export function criarDashboard(abrir) {
     });
     if (!sups.length) ul.append(el('p', 'vazia', 'Nenhuma troca no período.'));
     $('dSups').replaceChildren(ul);
+    }
 
     // últimos 14 dias
     const hoje = new Date(); hoje.setHours(0, 0, 0, 0);

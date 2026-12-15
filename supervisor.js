@@ -4,6 +4,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { doc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { criarPainel } from "./lista.js";
+import { criarDashboard } from "./dashboard.js";
 import { observarPedidos, estado as estadoPed } from "./pedidos.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, emailSup, quemAnalisou, aviso, confirmar, erroLogin } from "./comum.js";
@@ -16,8 +17,10 @@ function mostrar(parte) {
   ['fLogin', 'fNova', 'area'].forEach(i => $(i).classList.toggle('hide', i !== parte));
 }
 
+const dash = criarDashboard((st, fn, r) => painel.abrir(st, fn, r));
 const painel = criarPainel({
-  extras: [{ id: 'pedidos', rotulo: 'Pedidos de acesso', icone: '🔑', vista: 'vistaPedidos', contar: () => estadoPed.n }],
+  extras: [{ id: 'dash', rotulo: 'Dashboard', icone: '📊', vista: 'vistaDash' },
+    { id: 'pedidos', rotulo: 'Pedidos de acesso', icone: '🔑', vista: 'vistaPedidos', contar: () => estadoPed.n }],
   detalhes: t => [
     ['Solicitante', `${t.sNome} (matrícula ${t.sMat}) - ${t.sPosto}`],
     ['Motivo', t.motivo], ['Folga em', dataBr(t.sData)],
@@ -44,7 +47,7 @@ function entrar(nome) {
   botaoAvisos($('sair').parentNode);
   const novas = detectorDeNovas('Nova troca para aprovar');
   const pararTrocas = onSnapshot(query(collection(db, 'trocas'), where('sSup', '==', nome)),
-    s => { novas(s); painel.atualizar(s.docs.map(d => ({ ...d.data(), id: d.id }))); },
+    s => { novas(s); { const l = s.docs.map(d => ({ ...d.data(), id: d.id })); painel.atualizar(l); dash.atualizar(l); } },
     x => { console.error(x); aviso('Não foi possível carregar as trocas.', 'erro'); });
   const pararPedidos = observarPedidos(painel);
   parar = () => { pararTrocas(); pararPedidos(); };
