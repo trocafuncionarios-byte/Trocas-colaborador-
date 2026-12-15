@@ -156,3 +156,34 @@ footer img{flex:none;opacity:.9}footer b{color:var(--escuro);letter-spacing:.5px
 @media(max-width:560px){.kpi .kv{font-size:26px}}
 .kpi.clic{cursor:pointer;user-select:none}.kpi.clic:active{transform:perspective(600px) translateY(4px);box-shadow:0 2px 0 var(--b),0 6px 10px #1b3a5f40}
 .kpi.clic::after{content:'ver lista ›';font-size:11px;opacity:.85;margin-top:2px}
+
+/* ===== botão de tema + modo escuro ===== */
+.tema{margin:0 0 0 auto;flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:42px;padding:0;font-size:21px;line-height:1;--base:#06182c;
+  background:linear-gradient(180deg,#3a8ae0,#14477f);box-shadow:0 4px 0 var(--base),0 6px 10px #0006}
+.tema:active{transform:translateY(3px);box-shadow:0 1px 0 var(--base)}
+.tema+.pontos{margin-left:0}
+html[data-tema=escuro]{color-scheme:dark;--texto:#e4ebf5;--suave:#9fb0c7;--escuro:#cfe3fa}
+html[data-tema=escuro] body{background:linear-gradient(160deg,#0b1523,#101b2c 45%,#0c1624) fixed}
+html[data-tema=escuro] header{background:linear-gradient(135deg,#123a63,#060f1b)}
+html[data-tema=escuro] .card{background:linear-gradient(180deg,#1a2739,#162131);border-color:#25364d;box-shadow:0 1px 0 #2a3c55 inset,0 3px 0 #0a111c,0 12px 28px #0007}
+html[data-tema=escuro] input,html[data-tema=escuro] select{background:#0f1927;border-color:#34475f;color:var(--texto);box-shadow:0 2px 4px #0006 inset}
+html[data-tema=escuro] td,html[data-tema=escuro] details,html[data-tema=escuro] .troca,html[data-tema=escuro] table.cartoes tr{background:#1d2b3f;border-color:#2b3d56;box-shadow:0 2px 0 #0a111c}
+html[data-tema=escuro] td{border-block-color:#2b3d56}
+html[data-tema=escuro] dialog{background:linear-gradient(180deg,#1d2b3f,#162131);box-shadow:0 6px 0 #0a111c,0 30px 60px #000a}
+html[data-tema=escuro] .gaveta{background:linear-gradient(180deg,#1a2739,#131d2c);box-shadow:-6px 0 0 #0a111c,-14px 0 34px #000a}
+@media (min-width:900px){html[data-tema=escuro] .gaveta{box-shadow:0 1px 0 #2a3c55 inset,0 3px 0 #0a111c,0 12px 28px #0007}}
+html[data-tema=escuro] .item{--base:#0a111c;color:var(--texto);background:linear-gradient(180deg,#27384f,#1d2b3f);box-shadow:0 4px 0 var(--base),0 8px 14px #0006}
+html[data-tema=escuro] .item .n{background:#2a77c4}
+html[data-tema=escuro] .item.ativo{color:#fff;background:linear-gradient(180deg,#2a77c4,#1d62a8)}
+html[data-tema=escuro] .item.ativo .n{background:#fff;color:#123a63}
+html[data-tema=escuro] .cab:hover{background:#243650}html[data-tema=escuro] .cab:active{background:#2b3f5c}
+html[data-tema=escuro] .corpo{border-top-color:#34475f}
+html[data-tema=escuro] .cab .bd{background:#4a3a12;color:#ffd98a}
+html[data-tema=escuro] .troca.Aprovada .bd{background:#15402b;color:#8fe0b2}
+html[data-tema=escuro] .troca.Recusada .bd{background:#4a1f1c;color:#ffb0aa}
+html[data-tema=escuro] .brow{--base:#0a111c;background:linear-gradient(180deg,#223149,#1a2739);box-shadow:0 4px 0 var(--base),0 8px 14px #0006}
+html[data-tema=escuro] .brow.sel{--base:#2a77c4}
+html[data-tema=escuro] .trilho{background:#0f1927;box-shadow:inset 0 2px 3px #0008}
+html[data-tema=escuro] .col .pilar{background:linear-gradient(90deg,#6db3f2,#2a77c4 60%,#16406e);box-shadow:4px 0 0 #0a1a2e,0 6px 8px #0006}
+html[data-tema=escuro] .rk .fita{background:linear-gradient(180deg,#6db3f2,#2a77c4);box-shadow:0 3px 0 #0a1a2e}
+html[data-tema=escuro] .login-logo{filter:drop-shadow(0 4px 10px #00c8f855)}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema de Trocas</title>
+<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 <link rel="stylesheet" href="estilo.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1565c0">
@@ -11,7 +12,7 @@
 <link rel="apple-touch-icon" href="icone-colab-192.png">
 </head>
 <body>
-<header><img class="logo" src="logo.png" alt="PJ Tecnologia" width="40" height="40"><div><h1>Sistema de Trocas</h1><small>PJ Tecnologia e Sistemas</small></div><button type="button" id="abrirGaveta" class="pontos hide noprint" aria-label="Abrir menu" title="Menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg></button></header>
+<header><img class="logo" src="logo.png" alt="PJ Tecnologia" width="40" height="40"><div><h1>Sistema de Trocas</h1><small>PJ Tecnologia e Sistemas</small></div><button type="button" id="tema" class="tema noprint" aria-label="Alternar tema claro e escuro" title="Tema"></button><button type="button" id="abrirGaveta" class="pontos hide noprint" aria-label="Abrir menu" title="Menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg></button></header>
 <main>
 <form id="fLogin" class="card">
   <img class="login-logo" src="logo.png" alt="PJ Tecnologia"><h2>Acesso do colaborador</h2>
@@ -100,7 +101,8 @@
 </div>
 </div>
 </main>
-<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 13</small></span></footer>
+<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 14</small></span></footer>
+<script type="module" src="tema.js"></script>
 <script type="module" src="colaborador.js"></script>
 </body>
 </html>
