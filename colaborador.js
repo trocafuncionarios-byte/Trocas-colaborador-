@@ -6,7 +6,7 @@ import { doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp, qu
 import { DOMINIO_LOGIN } from "./firebase-config.js";
 import { criarPainel } from "./lista.js";
 import { registrarPwa } from "./pwa.js";
-import { lerCiclo, cicloDe, usadas, textoCiclo } from "./ciclo.js";
+import { lerCiclo, lerExtra, cicloDe, usadas, textoCiclo } from "./ciclo.js";
 import { emailAcesso, app, db, $, vazio, opcoes, simples, emailDe, quemAnalisou, aviso, pedir, erroLogin } from "./comum.js";
 
 const auth = getAuth(app);
@@ -37,8 +37,8 @@ $('fTroca').onsubmit = async e => {
   try {
     const cfg = await lerCiclo();
     if (cfg.limite) {
-      const ci = cicloDe($('sData').value, cfg.diaInicio), n = usadas(partes[0] || [], s.mat, ci);
-      if (n >= cfg.limite) { botao.disabled = false; return aviso(`Limite atingido: você já tem ${n} troca(s) com folga no ciclo de ${textoCiclo(ci)} (máximo ${cfg.limite}). Escolha uma data em outro ciclo ou fale com o supervisor.`, 'erro'); }
+      const ci = cicloDe($('sData').value, cfg.diaInicio), n = usadas(partes[0] || [], s.mat, ci), max = cfg.limite + await lerExtra(s.mat, ci);
+      if (n >= max) { botao.disabled = false; return aviso(`Limite atingido: você já tem ${n} troca(s) com folga no ciclo de ${textoCiclo(ci)} (máximo ${max}). Escolha uma data em outro ciclo ou peça uma exceção ao administrador.`, 'erro'); }
     }
     const ref = await addDoc(collection(db, 'trocas'), {
       sMat: s.mat, sNome: s.nome, sPosto: $('sPosto').value, motivo: $('sMotivo').value,
@@ -65,7 +65,7 @@ async function infoLimite() {
     const cfg = await lerCiclo();
     if (!cfg.limite) return;
     const ci = cicloDe($('sData').value, cfg.diaInicio);
-    el.textContent = `Ciclo ${textoCiclo(ci)}: você usou ${usadas(partes[0] || [], eu, ci)} de ${cfg.limite} troca(s).`;
+    el.textContent = `Ciclo ${textoCiclo(ci)}: você usou ${usadas(partes[0] || [], eu, ci)} de ${cfg.limite + await lerExtra(eu, ci)} troca(s).`;
   } catch (x) { console.error(x); }
 }
 $('sData').addEventListener('change', infoLimite);
@@ -77,6 +77,7 @@ const painel = criarPainel({
   detalhes: t => [
     ['Protocolo', t.id], ['Registrada em', hora(t.criado) || 'agora'],
     ['Status', t.status + quemAnalisou(t)], ['Analisada em', hora(t.analisadoEm) || '-'],
+    ...(t.motivoRecusa ? [['Observação do supervisor', t.motivoRecusa]] : []),
     ['Solicitante', `${t.sNome} (matrícula ${t.sMat})`], ['Posto do solicitante', t.sPosto],
     ['Motivo', t.motivo], ['Supervisor', t.sSup === t.tSup ? t.sSup : t.sSup + ' / ' + t.tSup],
     ['Quem vai cobrir a folga', `${t.tNome} (RE ${t.tRe}) - ${t.tPosto}`],
@@ -86,7 +87,23 @@ const painel = criarPainel({
   botoes: () => []
 });
 
+// Faixa no topo da solicitação: em vermelho quando o limite do ciclo atual já foi atingido
+async function avisoLimite() {
+  const el = $('avisoLimite');
+  try {
+    const cfg = await lerCiclo();
+    if (!cfg.limite || !eu) return el.classList.add('hide');
+    const hoje = new Date(), iso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    const ci = cicloDe(iso, cfg.diaInicio), n = usadas(partes[0] || [], eu, ci), max = cfg.limite + await lerExtra(eu, ci);
+    const atingiu = n >= max;
+    el.className = 'alerta' + (atingiu ? '' : ' info');
+    el.textContent = atingiu
+      ? `⛔ Você já atingiu o limite de ${max} troca(s) do ciclo ${textoCiclo(ci)}. Não será possível solicitar nova troca com folga nesse período. Para abrir uma exceção, fale com o administrador.`
+      : `Ciclo ${textoCiclo(ci)}: você usou ${n} de ${max} troca(s) permitidas.`;
+  } catch (x) { console.error(x); el.classList.add('hide'); }
+}
 function mostrarHistorico() {
+  avisoLimite();
   const todas = new Map(partes.flat().map(t => [t.id, t]));
   painel.atualizar([...todas.values()]);
 }

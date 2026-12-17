@@ -145,7 +145,8 @@ const painel = criarPainel({
     ['Quem vai cobrir', `${t.tNome} (RE ${t.tRe}) - ${t.tPosto}`],
     ['Cobertura', `${t.tNome} trabalha em ${dataBr(t.sData)} no lugar de ${t.sNome}, que paga em ${dataBr(t.tData)}`],
     ['Supervisor', t.sSup === t.tSup ? t.sSup : `${t.sSup} / ${t.tSup}`],
-    ['Status', t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status]
+    ['Status', t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status],
+    ...(t.motivoRecusa ? [['Observação do supervisor', t.motivoRecusa]] : [])
   ],
   botoes: () => [],   // só o supervisor aprova ou recusa trocas; o administrador acompanha
 });
@@ -256,9 +257,9 @@ $('impCsv').onchange = async e => {
 
 $('csvSol').onclick = () => {
   const cab = ['Protocolo', 'Registrado em', 'Status', 'Matricula', 'Nome', 'CPF', 'Posto', 'Motivo', 'Data da folga (substituto trabalha)',
-    'Supervisor', 'Substituto', 'RE', 'Posto substituto', 'Data em que o solicitante paga a troca', 'Analisado por', 'Analisado em'];
+    'Supervisor', 'Substituto', 'RE', 'Posto substituto', 'Data em que o solicitante paga a troca', 'Analisado por', 'Analisado em', 'Observação do supervisor'];
   const linhas = trocas.map(t => [t.id, hora(t.criado), t.status, t.sMat, t.sNome, cpfDe(t.sMat), t.sPosto, t.motivo, dataBr(t.sData),
-    t.sSup, t.tNome, t.tRe, t.tPosto, dataBr(t.tData), nomeAnalise(t), hora(t.analisadoEm)]);
+    t.sSup, t.tNome, t.tRe, t.tPosto, dataBr(t.tData), nomeAnalise(t), hora(t.analisadoEm), t.motivoRecusa || '']);
   baixar('trocas.csv', [cab, ...linhas]);
 };
 $('imprimir').onclick = () => print();

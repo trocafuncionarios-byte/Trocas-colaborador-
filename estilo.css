@@ -187,3 +187,10 @@ html[data-tema=escuro] .trilho{background:#0f1927;box-shadow:inset 0 2px 3px #00
 html[data-tema=escuro] .col .pilar{background:linear-gradient(90deg,#6db3f2,#2a77c4 60%,#16406e);box-shadow:4px 0 0 #0a1a2e,0 6px 8px #0006}
 html[data-tema=escuro] .rk .fita{background:linear-gradient(180deg,#6db3f2,#2a77c4);box-shadow:0 3px 0 #0a1a2e}
 html[data-tema=escuro] .login-logo{filter:drop-shadow(0 4px 10px #00c8f855)}
+dialog textarea{width:100%;margin-top:10px;padding:11px;border:1px solid #bcc8d8;border-radius:10px;font:inherit;font-size:16px;resize:vertical;background:#fff;color:inherit}
+dialog select{margin-top:12px}
+html[data-tema=escuro] dialog textarea{background:#0f1927;border-color:#34475f;color:var(--texto)}
+.alerta{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-weight:600;font-size:14px;line-height:1.45;color:#8c2620;background:#fde8e6;border:2px solid #cb433b;box-shadow:0 3px 0 #b3342d44}
+.alerta.info{color:#124473;background:#e6f0fb;border-color:#5a9be0;box-shadow:none}
+html[data-tema=escuro] .alerta{color:#ffb0aa;background:#4a1f1c;border-color:#cb433b}
+html[data-tema=escuro] .alerta.info{color:#cfe3fa;background:#17314f;border-color:#2a77c4}

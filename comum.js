@@ -61,6 +61,24 @@ function janela(texto, { tipo = 'info', cancelar = false, campo = null, valor = 
     d.showModal();
   });
 }
+// Janela de recusa: a observação é opcional ("" = sem observação); null = cancelou
+export function pedirRecusa(nome) {
+  return new Promise(resolver => {
+    const d = document.createElement('dialog');
+    d.className = 'pergunta';
+    d.innerHTML = '<form method="dialog"><div class="icone">?</div><p></p><textarea rows="3" maxlength="300" placeholder="Observação (opcional)"></textarea><div class="row"></div></form>';
+    d.querySelector('p').textContent = 'Recusar a troca de ' + nome + '? Se quiser, deixe uma observação para o colaborador.';
+    const txt = d.querySelector('textarea'), linha = d.querySelector('.row');
+    const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Recusar'; ok.className = 'del';
+    const cancela = document.createElement('button'); cancela.type = 'button'; cancela.textContent = 'Cancelar'; cancela.className = 'sec';
+    linha.append(ok, cancela);
+    const fim = v => { d.remove(); resolver(v); };
+    cancela.onclick = () => fim(null);
+    d.oncancel = e => { e.preventDefault(); fim(null); };
+    ok.onclick = () => fim(txt.value.trim());
+    document.body.append(d); d.showModal();
+  });
+}
 export const aviso = (texto, tipo = 'info') => janela(texto, { tipo });
 export const confirmar = texto => janela(texto, { tipo: 'pergunta', cancelar: true, ok: 'Confirmar' });
 export const pedir = (texto, campo = 'password', valor = '') =>

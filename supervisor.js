@@ -8,7 +8,7 @@ import { criarDashboard } from "./dashboard.js";
 import { criarLimite } from "./ciclo.js";
 import { observarPedidos, estado as estadoPed } from "./pedidos.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
-import { app, db, $, emailSup, quemAnalisou, aviso, confirmar, erroLogin } from "./comum.js";
+import { app, db, $, emailSup, quemAnalisou, aviso, confirmar, pedirRecusa, erroLogin } from "./comum.js";
 
 const auth = getAuth(app);
 let parar = null;
@@ -29,15 +29,18 @@ const painel = criarPainel({
     ['Motivo', t.motivo], ['Folga em', dataBr(t.sData)],
     ['Quem vai cobrir', `${t.tNome} (RE ${t.tRe}) - ${t.tPosto}`],
     ['Cobertura', `${t.tNome} trabalha em ${dataBr(t.sData)} no lugar de ${t.sNome}, que paga em ${dataBr(t.tData)}`],
-    ['Status', t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status]
+    ['Status', t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status],
+    ...(t.motivoRecusa ? [['Observação do supervisor', t.motivoRecusa]] : [])
   ],
   botoes: t => (t.status !== 'Pendente' ? [] : [['Aprovar', 'ok', 'Aprovada'], ['Recusar', 'del', 'Recusada']].map(([rotulo, classe, status]) => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = rotulo; b.className = classe;
     b.onclick = async () => {
-      if (!await confirmar(rotulo + ' a troca de ' + t.sNome + '?')) return;
+      const dados = { status, analisadoPor: auth.currentUser.email, analisadoEm: serverTimestamp() };
+      if (status === 'Recusada') { const m = await pedirRecusa(t.sNome); if (m === null) return; if (m) dados.motivoRecusa = m; }
+      else if (!await confirmar('Aprovar a troca de ' + t.sNome + '?')) return;
       try {
-        await updateDoc(doc(db, 'trocas', t.id), { status, analisadoPor: auth.currentUser.email, analisadoEm: serverTimestamp() });
+        await updateDoc(doc(db, 'trocas', t.id), dados);
       } catch (x) { console.error(x); aviso('Não foi possível registrar a decisão.', 'erro'); }
     };
     return b;
