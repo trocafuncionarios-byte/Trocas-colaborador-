@@ -1,4 +1,7 @@
 // Dashboard do administrador: números e gráficos em 3D, com filtros por supervisor, posto e período
+import { doc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { db } from "./comum.js";
+import { lerCiclo, cicloDe, usadas, textoCiclo } from "./ciclo.js";
 const $ = id => document.getElementById(id);
 const COR = { Pendente: 'amb', Aprovada: 'ver', Recusada: 'verm' };
 const DIA = 86400;
@@ -14,7 +17,17 @@ export function criarDashboard(abrir) {
   const f = { sup: '', posto: '', colab: '', dias: '0' };
   const doColab = t => !f.colab || t.sNome === f.colab || t.tNome === f.colab;
   const ligar = (id, k) => $(id).onchange = e => { f[k] = e.target.value; desenhar(); };
-  $('dColab').oninput = e => { f.colab = e.target.value.trim(); desenhar(); };
+  $('dColab').onchange = e => { f.colab = e.target.value; desenhar(); };
+  let cadastrados = [], excecoes = [], cfg = { limite: 0, diaInicio: 1 }, ultimaCarga = 0;
+  async function carregarExtras() {
+    ultimaCarga = Date.now();
+    try {
+      cfg = await lerCiclo();
+      excecoes = (await getDocs(collection(db, 'excecoes'))).docs.map(d => d.data());
+      if (!cadastrados.length) cadastrados = (await getDoc(doc(db, 'publico', 'listas'))).data()?.colabs?.map(c => c.nome) || [];
+    } catch (x) { console.error(x); }
+    desenhar();
+  }
   ligar('dSup', 'sup'); ligar('dPosto', 'posto'); ligar('dPeriodo', 'dias');
   $('dLimpar').onclick = () => { Object.assign(f, { sup: '', posto: '', colab: '', dias: '0' }); $('dPeriodo').value = '0'; $('dColab').value = ''; desenhar(); };
 
@@ -49,7 +62,9 @@ export function criarDashboard(abrir) {
   function desenhar() {
     opcoes('dSup', [...new Set(trocas.map(t => t.sSup))].sort((a, b) => a.localeCompare(b)), 'Todos os supervisores');
     opcoes('dPosto', [...new Set(trocas.map(t => t.sPosto))].sort((a, b) => a.localeCompare(b)), 'Todos os postos');
-    $('dColabs').replaceChildren(...[...new Set(trocas.flatMap(t => [t.sNome, t.tNome]))].sort((a, b) => a.localeCompare(b)).map(v => new Option(v, v)));
+    const nomes = [...new Set([...cadastrados, ...trocas.flatMap(t => [t.sNome, t.tNome])])].sort((a, b) => a.localeCompare(b));
+    $('dColab').replaceChildren(new Option('Todos os colaboradores', ''), ...nomes.map(v => new Option(v, v)));
+    $('dColab').value = nomes.includes(f.colab) ? f.colab : ''; f.colab = $('dColab').value;
     const corte = +f.dias ? Date.now() / 1000 - f.dias * DIA : 0;
     const base = trocas.filter(t => (!f.posto || t.sPosto === f.posto) && doColab(t) && seg(t) >= corte);
     const L = base.filter(t => !f.sup || t.sSup === f.sup);
@@ -59,12 +74,29 @@ export function criarDashboard(abrir) {
     const dec = L.filter(t => t.analisadoEm?.seconds && t.criado?.seconds);
     const medio = dec.length ? dec.reduce((s, t) => s + t.analisadoEm.seconds - t.criado.seconds, 0) / dec.length : 0;
 
+    // exceções ao limite: quem recebeu trocas extras, em qual ciclo e quanto já usou
+    const nomeDe = new Map(trocas.map(t => [t.sMat, t.sNome]));
+    const hojeIso = new Date().toISOString().slice(0, 10), cicloHoje = cicloDe(hojeIso, cfg.diaInicio);
+    const exc = excecoes.map(e => ({ ...e, nome: nomeDe.get(e.mat) || e.mat, ci: cicloDe(e.ini, cfg.diaInicio) }))
+      .filter(e => !f.colab || e.nome === f.colab).sort((a, b) => b.ini.localeCompare(a.ini) || a.nome.localeCompare(b.nome));
+    const excAtivas = exc.filter(e => e.ci.fim >= cicloHoje.ini).length;
+    const ul = el('ul', 'lista');
+    exc.forEach(e => {
+      const li = el('li', 'troca ' + (e.ci.fim >= cicloHoje.ini ? 'Pendente' : 'Aprovada')), c = el('div', 'cab');
+      c.append(el('span', 'nome', e.nome), el('span', 'bd', `+${e.extra}`),
+        el('span', 'sub', `Ciclo ${textoCiclo(e.ci)} · usou ${usadas(trocas, e.mat, e.ci)} de ${cfg.limite + e.extra} · ${e.ci.fim >= cicloHoje.ini ? 'ativa' : 'encerrada'}`));
+      li.append(c); ul.append(li);
+    });
+    if (!exc.length) ul.append(el('li', 'vazia', 'Nenhuma exceção liberada.'));
+    $('dExc').replaceChildren(ul);
+
     $('dKpis').replaceChildren(
       cartao('Total de trocas', L.length, 'azul', f.sup || ($('dSup').closest('label').classList.contains('hide') ? 'Todas as suas trocas' : 'Todos os supervisores'), 'todas'),
       cartao('Aprovadas', ap, 'ver', pct(ap, L.length) + ' do total', 'Aprovada'),
       cartao('Pendentes', pe, 'amb', 'aguardando análise', 'Pendente'),
       cartao('Recusadas', re, 'verm', pct(re, L.length) + ' do total', 'Recusada'),
       cartao('Taxa de aprovação', pct(ap, ap + re), 'azul', 'entre as analisadas', 'todas', t => t.status !== 'Pendente'),
+      cartao('Exceções ativas', excAtivas, 'azul', 'trocas extras liberadas'),
       cartao('Tempo médio', dec.length ? tempo(medio) : '-', 'cinza', 'até a decisão', 'todas', t => t.status !== 'Pendente'));
 
     // por supervisor (ignora o filtro de supervisor, para comparar; clicar filtra)
@@ -124,5 +156,7 @@ export function criarDashboard(abrir) {
     if (!lib.length) u.append(el('li', 'vazia', 'Nenhuma troca liberada neste filtro.'));
     $('dLiberadas').replaceChildren(u);
   }
-  return { atualizar(t) { trocas = t; desenhar(); } };
+  window.addEventListener('excecoes-mudou', carregarExtras);
+  carregarExtras();
+  return { atualizar(t) { trocas = t; desenhar(); if (Date.now() - ultimaCarga > 60000) carregarExtras(); }, recarregar: carregarExtras };
 }

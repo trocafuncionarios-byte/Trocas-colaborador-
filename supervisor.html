@@ -51,7 +51,7 @@
         <div class="grid">
           <label class="soAdmin hide">Supervisor<select id="dSup"></select></label>
           <label>Posto<select id="dPosto"></select></label>
-          <label>Colaborador<input id="dColab" list="dColabs" placeholder="Digite para pesquisar" autocomplete="off"><datalist id="dColabs"></datalist></label>
+          <label>Colaborador<select id="dColab"><option value="">Todos os colaboradores</option></select></label>
           <label>Período<select id="dPeriodo"><option value="0">Todo o período</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></label>
         </div>
         <div class="row"><button type="button" id="dLimpar" class="sec">Limpar filtros</button></div>
@@ -63,6 +63,7 @@
         <div class="card"><h3>Motivos mais usados</h3><div id="dMotivos"></div></div>
         <div class="card"><h3>Postos com mais trocas</h3><div id="dPostos"></div></div>
       </div>
+      <div class="card"><h3>Exceções ao limite</h3><small>Trocas extras liberadas acima do limite do ciclo.</small><div id="dExc"></div></div>
       <div class="card"><h3>Últimas trocas liberadas</h3><div id="dLiberadas"></div></div>
     </div>
     <div id="vistaLimite" class="hide">
@@ -98,7 +99,7 @@
 </div>
 </div>
 </main>
-<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 20</small></span></footer>
+<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 21</small></span></footer>
 <script type="module" src="tema.js"></script>
 <script type="module" src="supervisor.js"></script>
 </body>

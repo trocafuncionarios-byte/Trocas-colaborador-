@@ -60,7 +60,7 @@ export function criarLimite() {
       const n = document.createElement('span'); n.className = 'nome';
       n.textContent = (pessoas.find(p => p.mat === e.mat)?.nome || e.mat) + ' · ciclo de ' + textoCiclo(cicloDe(e.ini, cfg.diaInicio));
       const b = document.createElement('button'); b.type = 'button'; b.className = 'del'; b.textContent = `+${e.extra} · Remover`;
-      b.onclick = async () => { try { await deleteDoc(doc(db, 'excecoes', e.mat + '_' + e.ini)); await carregarExcecoes(); } catch (x) { console.error(x); aviso('Não foi possível remover.', 'erro'); } };
+      b.onclick = async () => { try { await deleteDoc(doc(db, 'excecoes', e.mat + '_' + e.ini)); await carregarExcecoes(); window.dispatchEvent(new Event('excecoes-mudou')); } catch (x) { console.error(x); aviso('Não foi possível remover.', 'erro'); } };
       cab.append(n, b); li.append(cab); ul.append(li);
     });
     if (!ul.children.length) { const li = document.createElement('li'); li.className = 'vazia'; li.textContent = 'Nenhuma exceção ativa.'; ul.append(li); }
@@ -82,7 +82,7 @@ export function criarLimite() {
       try {
         await setDoc(doc(db, 'excecoes', mat + '_' + ci.ini), { mat, ini: ci.ini, extra });
         aviso(`Exceção liberada: ${p.nome} pode fazer +${extra} troca(s) no ciclo de ${textoCiclo(ci)}.`, 'sucesso');
-        $('eColab').value = ''; await carregarExcecoes();
+        $('eColab').value = ''; await carregarExcecoes(); window.dispatchEvent(new Event('excecoes-mudou'));
       } catch (x) { console.error(x); aviso('Não foi possível liberar a exceção.', 'erro'); }
     };
   }
