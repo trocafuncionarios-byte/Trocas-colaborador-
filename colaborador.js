@@ -6,6 +6,7 @@ import { doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp, qu
 import { DOMINIO_LOGIN } from "./firebase-config.js";
 import { criarPainel } from "./lista.js";
 import { registrarPwa } from "./pwa.js";
+import { lerCiclo, cicloDe, usadas, textoCiclo } from "./ciclo.js";
 import { emailAcesso, app, db, $, vazio, opcoes, simples, emailDe, quemAnalisou, aviso, pedir, erroLogin } from "./comum.js";
 
 const auth = getAuth(app);
@@ -34,6 +35,11 @@ $('fTroca').onsubmit = async e => {
   const botao = e.target.querySelector('button');
   botao.disabled = true;
   try {
+    const cfg = await lerCiclo();
+    if (cfg.limite) {
+      const ci = cicloDe($('sData').value, cfg.diaInicio), n = usadas(partes[0] || [], s.mat, ci);
+      if (n >= cfg.limite) { botao.disabled = false; return aviso(`Limite atingido: você já tem ${n} troca(s) com folga no ciclo de ${textoCiclo(ci)} (máximo ${cfg.limite}). Escolha uma data em outro ciclo ou fale com o supervisor.`, 'erro'); }
+    }
     const ref = await addDoc(collection(db, 'trocas'), {
       sMat: s.mat, sNome: s.nome, sPosto: $('sPosto').value, motivo: $('sMotivo').value,
       sData: $('sData').value, sSup: $('sSup').value,
@@ -52,6 +58,17 @@ $('fTroca').onsubmit = async e => {
   botao.disabled = false;
 };
 
+async function infoLimite() {
+  const el = $('infoLimite'); el.textContent = '';
+  if (!$('sData').value) return;
+  try {
+    const cfg = await lerCiclo();
+    if (!cfg.limite) return;
+    const ci = cicloDe($('sData').value, cfg.diaInicio);
+    el.textContent = `Ciclo ${textoCiclo(ci)}: você usou ${usadas(partes[0] || [], eu, ci)} de ${cfg.limite} troca(s).`;
+  } catch (x) { console.error(x); }
+}
+$('sData').addEventListener('change', infoLimite);
 $('fTroca').onreset = () => setTimeout(() => { preencher(solic, 'sPosto', eu); rotuloPaga(); });
 
 const painel = criarPainel({

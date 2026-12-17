@@ -60,6 +60,19 @@
       </div>
       <div class="card"><h3>Últimas trocas liberadas</h3><div id="dLiberadas"></div></div>
     </div>
+    <div id="vistaLimite" class="hide">
+      <div class="card">
+        <h2>⏱️ Limite de trocas por ciclo</h2>
+        <p class="nota">Cada colaborador pode pedir no máximo este número de trocas por ciclo. O ciclo vai do dia escolhido até a véspera do mesmo dia no mês seguinte (dia 1 = mês inteiro). Vale pela data da folga. Quando o ciclo vira, o limite é liberado de novo.</p>
+        <div class="grid">
+          <label>Trocas permitidas por colaborador (0 = sem limite)<input id="lLimite" type="number" min="0" max="99" inputmode="numeric"></label>
+          <label>O ciclo começa no dia (1 a 28)<input id="lDia" type="number" min="1" max="28" inputmode="numeric"></label>
+        </div>
+        <p class="nota" id="lPrev"></p>
+        <div class="row"><button type="button" id="lSalvar">Salvar</button></div>
+      </div>
+      <div class="card"><h3>Uso no ciclo atual</h3><p class="nota" id="lCiclo"></p><ul id="lUso" class="lista"></ul></div>
+    </div>
     <div id="vistaPedidos" class="card hide">
       <h2>Pedidos de acesso</h2>
       <p class="nota">Cadastros e senhas esquecidas enviados pelos colaboradores. Ao aprovar, o sistema mostra a senha provisória para você entregar.</p>
@@ -113,7 +126,7 @@
 </div>
 </div>
 </main>
-<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 15</small></span></footer>
+<footer class="noprint"><img src="logo.png" alt="" width="28" height="28"><span><b>PJ Tecnologia e Sistemas</b><br>Inovação que conecta. Tecnologia que transforma.<br><small>versão 16</small></span></footer>
 <script type="module" src="tema.js"></script>
 <script type="module" src="admin.js"></script>
 </body>

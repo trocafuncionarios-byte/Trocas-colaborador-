@@ -6,6 +6,7 @@ import { doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction,
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { criarPainel } from "./lista.js";
 import { criarDashboard } from "./dashboard.js";
+import { criarLimite } from "./ciclo.js";
 import { observarPedidos, estado as estadoPed } from "./pedidos.js";
 import { registrarPwa, botaoAvisos, detectorDeNovas } from "./pwa.js";
 import { app, db, $, vazio, opcoes, simples, emailDe, emailSup, quemAnalisou, nomeAnalise, aviso, confirmar, pedir, erroLogin } from "./comum.js";
@@ -130,9 +131,11 @@ $('gerarPendentes').onclick = async () => {
   aviso(linhas.length + ' acesso(s) criado(s).' + (erros.length ? '\nNão criados:\n' + erros.join('\n') : ''));
 };
 
+const limite = criarLimite();
 const dash = criarDashboard((st, fn, r) => painel.abrir(st, fn, r));
 const painel = criarPainel({
   extras: [{ id: 'dash', rotulo: 'Dashboard', icone: '📊', vista: 'vistaDash' },
+    { id: 'limite', rotulo: 'Limite de trocas', icone: '⏱️', vista: 'vistaLimite' },
     { id: 'pedidos', rotulo: 'Pedidos de acesso', icone: '🔑', vista: 'vistaPedidos', contar: () => estadoPed.n },
     { id: 'cadastros', rotulo: 'Cadastros e listas', icone: '⚙️', vista: 'vistaCadastros' }],
   detalhes: t => [
@@ -184,7 +187,7 @@ function desenhar() {
       if (await confirmar('Excluir "' + v + '"?')) alterar(d => d[k] = d[k].filter(x => x !== v)).catch(falhou);
     };
   });
-  painel.atualizar(trocas); dash.atualizar(trocas);
+  painel.atualizar(trocas); dash.atualizar(trocas); limite.atualizar(trocas);
 }
 
 $('fColab').onsubmit = async e => {
