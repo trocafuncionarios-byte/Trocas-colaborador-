@@ -38,7 +38,7 @@ $('fTroca').onsubmit = async e => {
     const cfg = await lerCiclo();
     if (cfg.limite) {
       const ci = cicloDe($('sData').value, cfg.diaInicio), n = usadas(partes[0] || [], s.mat, ci), max = cfg.limite + await lerExtra(s.mat, ci);
-      if (n >= max) { botao.disabled = false; return aviso(`Limite atingido: você já tem ${n} troca(s) com folga no ciclo de ${textoCiclo(ci)} (máximo ${max}). Escolha uma data em outro ciclo ou peça uma exceção ao administrador.`, 'erro'); }
+      if (n >= max) { botao.disabled = false; return aviso(`Limite atingido: você já tem ${n} troca(s) com folga no ciclo de ${textoCiclo(ci)} (máximo ${max}). Escolha uma data em outro ciclo ou procure o seu supervisor.`, 'erro'); }
     }
     const ref = await addDoc(collection(db, 'trocas'), {
       sMat: s.mat, sNome: s.nome, sPosto: $('sPosto').value, motivo: $('sMotivo').value,
@@ -98,7 +98,7 @@ async function avisoLimite() {
     const atingiu = n >= max;
     el.className = 'alerta' + (atingiu ? '' : ' info');
     el.textContent = atingiu
-      ? `⛔ Você já atingiu o limite de ${max} troca(s) do ciclo ${textoCiclo(ci)}. Não será possível solicitar nova troca com folga nesse período. Para abrir uma exceção, fale com o administrador.`
+      ? `⛔ Você já atingiu o limite de ${max} troca(s) do ciclo ${textoCiclo(ci)}. Não será possível solicitar nova troca com folga nesse período. Em caso de dúvida, procure o seu supervisor.`
       : `Ciclo ${textoCiclo(ci)}: você usou ${n} de ${max} troca(s) permitidas.`;
   } catch (x) { console.error(x); el.classList.add('hide'); }
 }
