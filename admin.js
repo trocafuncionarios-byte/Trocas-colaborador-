@@ -144,12 +144,7 @@ const painel = criarPainel({
     ['Supervisor', t.sSup === t.tSup ? t.sSup : `${t.sSup} / ${t.tSup}`],
     ['Status', t.analisadoEm ? `${t.status}${quemAnalisou(t)} em ${hora(t.analisadoEm)}` : t.status]
   ],
-  botoes: t => (t.status === 'Pendente' ? [['Aprovar', 'ok', 'Aprovada'], ['Recusar', 'del', 'Recusada']] : []).map(([rotulo, classe, status]) =>
-    botao(rotulo, classe + ' noprint', async () => {
-      if (!await confirmar(rotulo + ' a troca de ' + t.sNome + '? A decisão não pode ser desfeita pelo painel.')) return;
-      updateDoc(doc(db, 'trocas', t.id),
-        { status, analisadoPor: auth.currentUser.email, analisadoEm: serverTimestamp() }).catch(falhou);
-    }))
+  botoes: () => [],   // só o supervisor aprova ou recusa trocas; o administrador acompanha
 });
 $('eu').textContent = 'Administrador';
 
