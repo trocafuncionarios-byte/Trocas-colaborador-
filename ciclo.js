@@ -70,12 +70,12 @@ export function criarLimite() {
     $('eData').value = hoje();
     getDoc(doc(db, 'publico', 'listas')).then(s => {
       pessoas = (s.data()?.colabs || []).slice().sort((a, b) => a.nome.localeCompare(b.nome));
-      $('eColabs').replaceChildren(...pessoas.map(p => new Option(`${p.nome} - ${p.mat}`, `${p.nome} - ${p.mat}`)));
+      $('eColab').replaceChildren(new Option('Selecione o colaborador...', ''), ...pessoas.map(p => new Option(`${p.nome} - ${p.mat}`, p.mat)));
     }).catch(x => console.error(x));
     $('eSalvar').onclick = async () => {
-      const v = $('eColab').value, mat = v.includes(' - ') ? v.slice(v.lastIndexOf(' - ') + 3) : '';
+      const mat = $('eColab').value;
       const p = pessoas.find(x => x.mat === mat), extra = Math.floor(+$('eExtra').value);
-      if (!p) return aviso('Escolha o colaborador na lista que aparece ao digitar.', 'erro');
+      if (!p) return aviso('Selecione o colaborador na lista.', 'erro');
       if (!$('eData').value) return aviso('Informe uma data dentro do ciclo.', 'erro');
       if (!(extra >= 1 && extra <= 50)) return aviso('Informe de 1 a 50 trocas extras.', 'erro');
       const ci = cicloDe($('eData').value, cfg.diaInicio);
